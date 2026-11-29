@@ -896,7 +896,7 @@ var LINES = {
   deadRowX: ['{k}번째 가로줄은 X를 다 쳐서 세울 데가 없어요. 깜빡이는 X 중에 잘못 친 게 있어요.'],
   deadColX: ['{k}번째 세로줄은 X를 다 쳐서 세울 데가 없어요. 깜빡이는 X 중에 잘못 친 게 있어요.'],
   deadHouseX: ['{h}는 X를 다 쳐서 보낼 데가 없어요. 깜빡이는 X 중에 잘못 친 게 있어요.'],
-  dailyNote: ['이 판은 틀린 자리에 세워도 바로 알려 드리지 않아요. 막히면 그때 말씀드릴게요.'],
+  dailyNote: ['이 판은 틀린 자리에 세워도 바로 알려 드리지 않아요. 막히면 그때 말씀드릴게요. 제가 말씀드린 판은 은방울이 하나 줄어요.'],
   wrongPlain: ['편지가 왔어요. 그 자리는 아니래요.', '거긴 아니에요. 편지가 왔어요.'],
   wrongCart: ['수레에서 받아 갈 사람은 따로 있대요. 편지가 왔어요.'],
   wrongHouse: ['{h}는 다른 칸으로 가야 해요. 편지가 왔어요.', '{h}에서 편지가 왔어요. 그 칸이 아니래요.'],
@@ -987,7 +987,7 @@ var MEMOS = {
  ]
 };
 var CHAPTER_SIZE = 20, SET_VERSION = 242;
-var BUILD = '11월 26일 11:07';
+var BUILD = '11월 29일 09:39';
 
 var $ = function (id) { return document.getElementById(id); };
 var boardEl = $('board'), bubbleEl = $('bubble');
@@ -1857,11 +1857,6 @@ function memoApply() {
   for (var i = 0; i < list.length; i++) {
     var q = list[i]; r = q[0]; c = q[1];
     if (livesOn() && P.sol[r] !== c) { bad = q; break; }
-    if (P.sol[r] !== c && !guided()) {
-      var astray = false;
-      for (var wr = 0; wr < n && !astray; wr++) for (var wc = 0; wc < n; wc++) if (state[wr][wc] === 2 && P.sol[wr] !== wc) { astray = true; break; }
-      if (!astray) slips++;
-    }
     state[r][c] = 2; notes[r][c] = 0; moves++; last = q;
   }
   if (bad) { afterChange(null, null); notes[bad[0]][bad[1]] = 0; wrong(bad[0], bad[1]); return; }
@@ -1998,10 +1993,18 @@ function deadCheck() {
   if (!d) { P.dead = ''; return false; }
   if (P.dead === d.key) return false;
   P.dead = d.key;
+  if (!livesOn() && !guided()) slips++;
   sayHold = 0; say(d.kind, { k: d.k, h: d.h || '' });
   d.cells.forEach(function (q) { var w = cellEl(q[0], q[1]); w.classList.remove('why'); void w.offsetWidth; w.classList.add('why'); setTimeout(function () { w.classList.remove('why'); }, 2000); });
   sayHold = Date.now() + 4000;
   return true;
+}
+// 은방울을 덜 받았으면 왜 덜 받았는지 보고서에 한 줄 붙인다
+function bellWhy() {
+  var w = [];
+  if (slips > 0) w.push(livesOn() ? '항의 편지를 받아' : '막혀서 되짚어');
+  if (hintPen > 0) w.push('막시밀리안에게 건초를 줘');
+  return w.length ? ' 은방울은 ' + w.join(', ') + ' ' + w.length + '개 덜 받았습니다.' : '';
 }
 function livesOn() { return !daily && !save.easy && chapterOf(save.stage) > 0; }
 function renderMail() {
@@ -2218,13 +2221,8 @@ function tryPlace(r, c) {
   // 메모를 편 동안 길게 누르면 진짜로 보내지 않고 '세워 본' 표시만 한다. 채점하지 않고, 규칙 검사도 하지 않는다
   if (memoOn) { if (state[r][c] !== 0) return; snapshot(); notes[r][c] = notes[r][c] === 2 ? 0 : 2; afterChange(null, null); return; }
   if (livesOn() && P.sol[r] !== c) { wrong(r, c); return; }
-  // 편지가 안 오는 1장과 편한 순회에서도 틀린 자리에 세운 횟수는 센다 (은방울이 깎인다)
-  // 하나를 잘못 세우면 그걸 믿고 줄줄이 잘못 세우게 되니, 판 위에 틀린 관리원이 이미 있는 동안은 더 세지 않는다 (한 번 헤맨 걸 한 번으로 친다)
-  if (P.sol[r] !== c && !guided()) {
-    var astray = false;
-    for (var wr = 0; wr < P.n && !astray; wr++) for (var wc = 0; wc < P.n; wc++) if (state[wr][wc] === 2 && P.sol[wr] !== wc) { astray = true; break; }
-    if (!astray) slips++;
-  }
+  // 편지가 안 오는 판(오늘의 순회표·무한 순회·1장·편한 순회)은 틀린 자리에 세워도 세지 않는다.
+  // 게임이 아무것도 알려 주지 않았으니 힌트를 준 것도 아니다. 리나가 '막혔다'고 알려 줄 때만 센다 (deadCheck)
   snapshot(); state[r][c] = 2; moves++; afterChange(r, c);
 }
 // 거기 놓으면 왜 안 되는지: 그 한 수 때문에 갈 자리가 없어지는 댁이나 줄을 찾아 그 칸들을 돌려준다
@@ -2314,7 +2312,7 @@ function finishDaily() {
   var bh = ''; for (var bk = 0; bk < 3; bk++) bh += '<i' + (bk < got ? ' class="got" style="--bd:' + (1.15 + bk * 0.28) + 's"' : '') + '>' + BELL_SVG + '</i>';
   $('rbells').innerHTML = bh; $('rbells').classList.toggle('perfect', got === 3); $('rbells').setAttribute('aria-label', '은방울 ' + got + '개');
   $('rtime').textContent = '걸린 시간 ' + clock(took);
-  $('rbody').textContent = dayLabel(daily.dn) + ' 오늘의 순회표, ' + P.m + '댁을 마쳤습니다. 손 간 횟수 ' + moves + '번, 막시밀리안 건초 ' + hints + '단, 길을 잘못 든 횟수 ' + slips + '번.';
+  $('rbody').textContent = dayLabel(daily.dn) + ' 오늘의 순회표, ' + P.m + '댁을 마쳤습니다. 손 간 횟수 ' + moves + '번, 막시밀리안 건초 ' + hints + '단, 막혀서 되짚은 횟수 ' + slips + '번.' + bellWhy();
   $('rmemo').hidden = true; $('rps').hidden = false;
   $('rps').textContent = !lbOn ? '' : unr ? '막시밀리안의 도움을 받아서 오늘 기록은 순위에 오르지 않습니다. 은방울은 그대로 받았습니다.' : save.lbName ? '오늘 순위를 불러오는 중입니다…' : '오늘 순위에 오르려면 처음 화면의 「은방울 순위」에서 이름을 정해 주세요. 정하면 오늘 기록도 함께 올라갑니다.';
   $('next').hidden = true; $('toRoute').hidden = true; $('toEnd').hidden = true; $('toChapters').textContent = '처음 화면으로'; $('resHome').hidden = true;
@@ -2334,7 +2332,7 @@ function finishInf() {
   var bh = ''; for (var bk = 0; bk < 3; bk++) bh += '<i' + (bk < got ? ' class="got" style="--bd:' + (1.15 + bk * 0.28) + 's"' : '') + '>' + BELL_SVG + '</i>';
   $('rbells').innerHTML = bh; $('rbells').classList.toggle('perfect', got === 3); $('rbells').setAttribute('aria-label', '은방울 ' + got + '개');
   $('rtime').textContent = '걸린 시간 ' + clock(took);
-  $('rbody').textContent = '무한 순회 ' + daily.no + '번째, ' + P.m + '댁을 마쳤습니다. 손 간 횟수 ' + moves + '번, 막시밀리안 건초 ' + hints + '단, 길을 잘못 든 횟수 ' + slips + '번.';
+  $('rbody').textContent = '무한 순회 ' + daily.no + '번째, ' + P.m + '댁을 마쳤습니다. 손 간 횟수 ' + moves + '번, 막시밀리안 건초 ' + hints + '단, 막혀서 되짚은 횟수 ' + slips + '번.' + bellWhy();
   $('rmemo').hidden = true; $('rps').hidden = false;
   $('rps').textContent = '지금까지 무한 순회 ' + save.inf.n + '판 · 은방울 ' + save.inf.b + '개';
   $('next').hidden = false; $('toRoute').hidden = true; $('toEnd').hidden = true; $('toChapters').textContent = '처음 화면으로'; $('resHome').hidden = true;
@@ -2378,7 +2376,7 @@ function finish() {
   say('clear');
   duck(true);
   setTimeout(function () { play('clear'); }, 150);
-  $('rbody').textContent = (i + 1) + '번 순회표, ' + P.m + '댁을 마쳤습니다. 손 간 횟수 ' + moves + '번, 막시밀리안 건초 ' + hints + '단' + (livesOn() ? ', 항의 편지 ' + mistakes + '통' : ', 길을 잘못 든 횟수 ' + slips + '번') + '.' + (chapterEnd ? ' ' + Math.ceil((i + 1) / CHAPTER_SIZE) + (askRoute ? '장의 마지막 순회표입니다.' : '장을 덮습니다.') : '') + (households() > homesBefore ? ' 관리 고객이 ' + households() + '댁으로 늘었습니다.' : '') + (askRoute ? ' 이제 이 장의 순회 길을 잡을 차례입니다.' : '');
+  $('rbody').textContent = (i + 1) + '번 순회표, ' + P.m + '댁을 마쳤습니다. 손 간 횟수 ' + moves + '번, 막시밀리안 건초 ' + hints + '단' + (livesOn() ? ', 항의 편지 ' + mistakes + '통' : ', 막혀서 되짚은 횟수 ' + slips + '번') + '.' + bellWhy() + (chapterEnd ? ' ' + Math.ceil((i + 1) / CHAPTER_SIZE) + (askRoute ? '장의 마지막 순회표입니다.' : '장을 덮습니다.') : '') + (households() > homesBefore ? ' 관리 고객이 ' + households() + '댁으로 늘었습니다.' : '') + (askRoute ? ' 이제 이 장의 순회 길을 잡을 차례입니다.' : '');
   var lastOfChapter = (i + 1) % CHAPTER_SIZE === 0;
   $('rps').hidden = !lastOfChapter;
   if (lastOfChapter) $('rps').textContent = POSTSCRIPTS[(Math.ceil((i + 1) / CHAPTER_SIZE) - 1) % POSTSCRIPTS.length][1] + ' (리나)';
