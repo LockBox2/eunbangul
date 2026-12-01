@@ -987,7 +987,7 @@ var MEMOS = {
  ]
 };
 var CHAPTER_SIZE = 20, SET_VERSION = 242;
-var BUILD = '11월 29일 09:39';
+var BUILD = '12월 01일 14:59';
 
 var $ = function (id) { return document.getElementById(id); };
 var boardEl = $('board'), bubbleEl = $('bubble');
@@ -1109,7 +1109,7 @@ function music() {
   if (!save.music) { if (bgm) bgm.pause(); return; }
   try {
     if (!bgm) { bgm = new Audio('snd/bgm.mp3'); bgm.loop = true; bgm.volume = BGM_VOL; bgm.preload = 'auto';
-      bgm.addEventListener('pause', function () { setTimeout(function () { if (save.music && !document.hidden && bgm.paused) { var q = bgm.play(); if (q && q.catch) q.catch(function () {}); } }, 700); }); }
+      bgm.addEventListener('pause', function () { setTimeout(function () { if (save.music && !document.hidden && bgm && bgm.paused) { var q = bgm.play(); if (q && q.catch) q.catch(function () {}); } }, 700); }); }
     if (bgm.paused && !document.hidden) { var p = bgm.play(); if (p && p.catch) p.catch(function () {}); }
   } catch (e) {}
 }
@@ -1135,7 +1135,9 @@ setInterval(function () {
   if (!bgmLastAt || Math.abs(bgm.currentTime - bgmLastT) >= 0.05) { bgmLastT = bgm.currentTime; bgmLastAt = Date.now(); }
 }, 2000);
 document.addEventListener('visibilitychange', function () {
-  if (document.hidden) { if (bgm) bgm.pause(); if (actx && actx.state === 'running') { try { actx.suspend(); } catch (e) {} } wipNow(); rWipNow(); if (tStart) { tAcc += Date.now() - tStart; tStart = null; } }
+  // 다른 앱으로 나가면 소리 장치와 그래픽 장치를 아예 내려놓는다. 멈춰만 두면 안드로이드가 이 앱을 '음악 재생 중'으로 보고
+  // 메모리를 계속 쥐여 줘서, 따릉이처럼 카메라·블루투스를 쓰는 앱이 대신 밀려 꺼지는 일이 있었다. 돌아오면 첫 터치에 다시 연다
+  if (document.hidden) { if (bgm) { try { bgm.pause(); bgm.removeAttribute('src'); bgm.load(); } catch (e) {} bgm = null; } try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'none'; } catch (e) {} if (actx) { try { actx.close(); } catch (e) {} actx = null; sbuf = {}; } try { steamFree(); } catch (e) {} wipNow(); rWipNow(); if (tStart) { tAcc += Date.now() - tStart; tStart = null; } }
   else { wakeKick = true; bgmKick(); if (actx && save.sound && actx.state !== 'running') { try { actx.resume(); } catch (e) {} } if (!done && !paused && $('play').classList.contains('on')) tStart = Date.now(); }
 });
 // 효과음은 Web Audio로 낸다. 효과음마다 <audio>를 새로 틀면 안드로이드(특히 홈 화면에 깐 앱)가
