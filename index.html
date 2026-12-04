@@ -896,7 +896,7 @@ var LINES = {
   deadRowX: ['{k}번째 가로줄은 X를 다 쳐서 세울 데가 없어요. 깜빡이는 X 중에 잘못 친 게 있어요.'],
   deadColX: ['{k}번째 세로줄은 X를 다 쳐서 세울 데가 없어요. 깜빡이는 X 중에 잘못 친 게 있어요.'],
   deadHouseX: ['{h}는 X를 다 쳐서 보낼 데가 없어요. 깜빡이는 X 중에 잘못 친 게 있어요.'],
-  dailyNote: ['이 판은 틀린 자리에 세워도 바로 알려 드리지 않아요. 막히면 그때 말씀드릴게요. 제가 말씀드린 판은 은방울이 하나 줄어요.'],
+  dailyNote: ['이 판은 틀린 자리에 세워도 바로 알려 드리지 않아요. 막히면 그때 말씀드릴게요. 제가 말씀드리면 은방울이 하나, 세 번 말씀드리면 두 개 줄어요.'],
   wrongPlain: ['편지가 왔어요. 그 자리는 아니래요.', '거긴 아니에요. 편지가 왔어요.'],
   wrongCart: ['수레에서 받아 갈 사람은 따로 있대요. 편지가 왔어요.'],
   wrongHouse: ['{h}는 다른 칸으로 가야 해요. 편지가 왔어요.', '{h}에서 편지가 왔어요. 그 칸이 아니래요.'],
@@ -987,7 +987,7 @@ var MEMOS = {
  ]
 };
 var CHAPTER_SIZE = 20, SET_VERSION = 242;
-var BUILD = '12월 04일 20:10';
+var BUILD = '12월 04일 21:05';
 
 var $ = function (id) { return document.getElementById(id); };
 var boardEl = $('board'), bubbleEl = $('bubble');
@@ -2005,11 +2005,13 @@ function deadCheck(noSlip) {
   return true;
 }
 // 은방울을 덜 받았으면 왜 덜 받았는지 보고서에 한 줄 붙인다
+// 막힘으로 깎는 은방울: 편지 없는 판은 한 번이라도 막히면 1개, 세 번 이상 막히면 2개. 편지 오는 판은 편지를 받으면 1개
+function slipPen() { return !slips ? 0 : (!livesOn() && slips >= 3 ? 2 : 1); }
 function bellWhy() {
-  var w = [];
-  if (slips > 0) w.push(livesOn() ? '항의 편지를 받아' : '막혀서 되짚어');
+  var w = [], lost = Math.min(2, slipPen() + (hintPen > 0 ? 1 : 0));
+  if (slips > 0) w.push(livesOn() ? '항의 편지를 받아' : (slips >= 3 ? '세 번 넘게 막혀서 되짚어' : '막혀서 되짚어'));
   if (hintPen > 0) w.push('막시밀리안에게 건초를 줘');
-  return w.length ? ' 은방울은 ' + w.join(', ') + ' ' + w.length + '개 덜 받았습니다.' : '';
+  return lost ? ' 은방울은 ' + w.join(', ') + ' ' + lost + '개 덜 받았습니다.' : '';
 }
 function livesOn() { return !daily && !save.easy && chapterOf(save.stage) > 0; }
 function renderMail() {
@@ -2310,7 +2312,7 @@ function finishDaily() {
   if (daily.inf) { finishInf(); return; }
   petals(); done = true; clearTimeout(idleTimer); wipDrop();
   if (tStart) { tAcc += Date.now() - tStart; tStart = null; }
-  var dk = daily.key, took = elapsed(), got = 3 - (slips > 0 ? 1 : 0) - (hintPen > 0 ? 1 : 0), first = !save.daily[dk];
+  var dk = daily.key, took = elapsed(), got = Math.max(1, 3 - slipPen() - (hintPen > 0 ? 1 : 0)), first = !save.daily[dk];
   var unr = hints > 0;
   if (first) save.daily[dk] = { t: took, b: got, u: unr ? 1 : 0 };
   store();
@@ -2332,7 +2334,7 @@ function finishDaily() {
 function finishInf() {
   petals(); done = true; clearTimeout(idleTimer); wipDrop();
   if (tStart) { tAcc += Date.now() - tStart; tStart = null; }
-  var took = elapsed(), got = 3 - (slips > 0 ? 1 : 0) - (hintPen > 0 ? 1 : 0);
+  var took = elapsed(), got = Math.max(1, 3 - slipPen() - (hintPen > 0 ? 1 : 0));
   save.inf.n = (save.inf.n || 0) + 1; save.inf.b = (save.inf.b || 0) + got; store();
   var bh = ''; for (var bk = 0; bk < 3; bk++) bh += '<i' + (bk < got ? ' class="got" style="--bd:' + (1.15 + bk * 0.28) + 's"' : '') + '>' + BELL_SVG + '</i>';
   $('rbells').innerHTML = bh; $('rbells').classList.toggle('perfect', got === 3); $('rbells').setAttribute('aria-label', '은방울 ' + got + '개');
@@ -2364,7 +2366,7 @@ function finish() {
   if (firstTime) save.cleared.push(i);
   // 은방울: 틀림도 힌트도 없으면 셋, 틀렸어도 막시밀리안을 안 불렀으면 둘, 불렀으면 하나. 가장 좋았던 기록을 남긴다
   if (tStart) { tAcc += Date.now() - tStart; tStart = null; }
-  var took = elapsed(), got = 3 - (slips > 0 ? 1 : 0) - (hintPen > 0 ? 1 : 0);
+  var took = elapsed(), got = Math.max(1, 3 - slipPen() - (hintPen > 0 ? 1 : 0));
   if (!save.bells) save.bells = {}; if (!save.best) save.best = {};
   var oldBest = save.best[i], newBest = !oldBest || took < oldBest;
   if (got > (save.bells[i] || 0)) save.bells[i] = got;
