@@ -51,6 +51,12 @@ button { font: inherit; }
 .board { display: grid; width: 100%; aspect-ratio: 1/1; background: #1a0b0a; border: 3px solid #e0582f; border-radius: 10px; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; box-shadow: 0 0 30px rgba(255,70,30,.28), 0 10px 24px rgba(0,0,0,.6); }
 .cell { position: relative; border: 0 solid #241311; cursor: pointer; }
 .cell .pc { position: absolute; inset: 4% 6% 3%; background: center bottom / contain no-repeat; animation: pop .2s ease-out; }
+
+.cell { border-style: solid; }
+.board.tor { border: 0; background: transparent; box-shadow: none; overflow: visible; }
+.cell.ghost { opacity: .45; pointer-events: none; filter: saturate(.6); }
+.cell.ghost .pc { animation: none; }
+.cell.blk::after { content: ""; position: absolute; inset: 0; background: rgba(30,10,10,.30); pointer-events: none; }
 .cell.bad { box-shadow: inset 0 0 0 3px var(--ember); }
 .cell.bad .pc { filter: drop-shadow(0 0 4px #ff3d1e); }
 @keyframes pop { 0% { transform: scale(.3); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
@@ -125,16 +131,17 @@ function cellsSvg(n, marks) {
     if (m[2] === 'p') out += '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#2b3566"/><circle cx="' + x + '" cy="' + (y - 3) + '" r="4" fill="#f4d9c4"/>';
     else if (m[2] === 'x') out += '<path d="M' + (x - 7) + ' ' + (y - 7) + 'l14 14M' + (x + 7) + ' ' + (y - 7) + 'l-14 14" stroke="#c2412a" stroke-width="3" stroke-linecap="round"/>';
     else if (m[2] === 'w') out += '<rect x="' + (m[1] * s + 1) + '" y="' + (m[0] * s + 1) + '" width="' + (s - 2) + '" height="' + (s - 2) + '" rx="5" fill="#ffd2c2" stroke="#c2412a" stroke-width="2"/><path d="M' + (x - 7) + ' ' + (y - 7) + 'l14 14M' + (x + 7) + ' ' + (y - 7) + 'l-14 14" stroke="#c2412a" stroke-width="3" stroke-linecap="round"/>';
-    else if (m[2] === 'o') out += '<circle cx="' + x + '" cy="' + y + '" r="7" fill="none" stroke="#3a8a3a" stroke-width="3"/>';
+    else if (m[2] === 'r') out += '<rect x="' + (m[1] * s + 1) + '" y="' + (m[0] * s + 1) + '" width="' + (s - 2) + '" height="' + (s - 2) + '" rx="5" fill="#ffd2c2" stroke="#c2412a" stroke-width="2.5"/><circle cx="' + x + '" cy="' + y + '" r="9" fill="#2b3566"/><circle cx="' + x + '" cy="' + (y - 3) + '" r="4" fill="#f4d9c4"/>';
   });
   return out;
 }
 function cardHtml(k) {
-  if (k === 'two') return '<div class="card"><h3>두 명 순회 (2단계부터)</h3><p>가로줄마다, 세로줄마다, 댁마다 관리원이 <b>두 명씩</b> 갑니다. 관리원끼리 붙으면 안 되는 건 그대로예요(대각선도).</p>' +
-    cellsSvg(6, [[1, 0, 'p'], [1, 3, 'p'], [1, 1, 'x'], [1, 2, 'o'], [1, 4, 'x'], [1, 5, 'o'], [0, 0, 'x'], [0, 1, 'x'], [2, 0, 'x'], [2, 1, 'x'], [0, 2, 'x'], [0, 3, 'x'], [0, 4, 'x'], [2, 2, 'x'], [2, 3, 'x'], [2, 4, 'x']]) + '</svg><p class="muted">한 줄에 두 명. 두 사람 사이는 한 칸 이상 떨어져야 해요.</p></div>';
-  if (k === 'torus') return '<div class="card"><h3>이번 주: 둥근 영지</h3><p>영지가 둥글게 이어져 있습니다. <b>맨 왼쪽 줄과 맨 오른쪽 줄, 맨 윗줄과 맨 아랫줄도 서로 붙은 걸로</b> 칩니다. 판 테두리의 점선이 "이어져 있다"는 표시예요.</p>' +
+  if (k === 'two') return '<div class="card"><h3>두 명 순회 (2단계부터)</h3><p>가로줄마다, 세로줄마다, 댁마다 관리원이 <b>딱 두 명씩</b> 갑니다. 관리원끼리 붙으면 안 되는 건 그대로예요.</p>' +
+    cellsSvg(6, [[1, 0, 'p'], [1, 3, 'p'], [1, 1, 'x'], [1, 2, 'x'], [1, 4, 'x'], [1, 5, 'x'], [0, 0, 'x'], [0, 1, 'x'], [2, 0, 'x'], [2, 1, 'x'], [0, 2, 'x'], [0, 3, 'x'], [0, 4, 'x'], [2, 2, 'x'], [2, 3, 'x'], [2, 4, 'x']]) + '</svg><p class="muted">두 명이 서면 그 줄은 꽉 찼어요. 남은 칸(X)엔 못 서고, 두 사람 둘레 칸에도 못 서요.</p>' +
+    cellsSvg(4, [[1, 1, 'r'], [2, 2, 'r']]) + '</svg><p class="muted">대각선으로 닿아도 붙은 거예요. 이렇게 서면 빨갛게 떠요.</p></div>';
+  if (k === 'torus') return '<div class="card"><h3>이번 주: 둥근 영지</h3><p>판의 <b>왼쪽 끝과 오른쪽 끝, 맨 위와 맨 아래가 서로 붙어 있는 걸로</b> 칩니다.</p><p>그래서 맨 왼쪽 칸에 관리원이 서면, <b>같은 높이의 맨 오른쪽 칸과 그 바로 위·아래 칸</b>에도 못 서요. 위아래도 똑같아요.</p>' +
     cellsSvg(5, [[2, 0, 'p'], [1, 0, 'x'], [3, 0, 'x'], [1, 1, 'x'], [2, 1, 'x'], [3, 1, 'x'], [1, 4, 'w'], [2, 4, 'w'], [3, 4, 'w']]) +
-    '<path d="M-10 75 L-10 75" /></svg><p class="muted">왼쪽 끝에 선 관리원 때문에 오른쪽 끝 세 칸(빨간 칸)에도 못 섭니다.</p></div>';
+    '</svg><p class="muted">빨간 세 칸이 "반대편 끝이라 붙은" 칸이에요.</p><p>판 바깥에 흐리게 보이는 줄은 <b>반대편 끝 줄을 비춰 놓은 것</b>이에요. 흐린 줄에 관리원이 보이면, 그 옆엔 못 선다는 뜻이에요. 1단계에선 못 서는 칸을 어둡게 칠해 드려요.</p></div>';
   if (k === 'hell') return '<div class="card"><h3>지옥의 규칙</h3><p>메모 모드도 X도 없습니다. 칸을 누르면 바로 관리원이 서고, 다시 누르면 내려옵니다. 막시밀리안도, 막혔다는 알림도 없습니다. 규칙에 바로 걸리는 자리(붙음·한 줄에 너무 많음)만 빨갛게 표시돼요.</p></div>';
   return '';
 }
@@ -189,36 +196,51 @@ var WHY = {
   row: '한 가로줄에 너무 많이 섰어요.', col: '한 세로줄에 너무 많이 섰어요.', house: '한 댁에 너무 많이 보냈어요.'
 };
 function sayLine(t) { $('say').textContent = t; }
+var els = [];
 function build() {
-  var n = S.n, b = $('board');
-  b.style.gridTemplateColumns = 'repeat(' + n + ', 1fr)'; b.innerHTML = '';
-  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
-    var e = document.createElement('div'), g = S.reg[r][c];
-    e.className = 'cell'; e.dataset.r = r; e.dataset.c = c; e.style.background = S.colors[g];
-    var bw = function (a, bb) { return (a < 0 || bb < 0 || a >= n || bb >= n || S.reg[a][bb] !== g) ? '2px' : '0.5px'; };
-    e.style.borderTopWidth = bw(r - 1, c); e.style.borderBottomWidth = bw(r + 1, c); e.style.borderLeftWidth = bw(r, c - 1); e.style.borderRightWidth = bw(r, c + 1);
-    if (bw(r - 1, c) === '0.5px') e.style.borderTopColor = 'rgba(36,19,17,.25)';
-    if (bw(r + 1, c) === '0.5px') e.style.borderBottomColor = 'rgba(36,19,17,.25)';
-    if (bw(r, c - 1) === '0.5px') e.style.borderLeftColor = 'rgba(36,19,17,.25)';
-    if (bw(r, c + 1) === '0.5px') e.style.borderRightColor = 'rgba(36,19,17,.25)';
-    b.appendChild(e);
+  var n = S.n, b = $('board'), g0 = S.torus ? 1 : 0, m = n + 2 * g0;
+  b.style.gridTemplateColumns = 'repeat(' + m + ', 1fr)'; b.innerHTML = ''; els = [];
+  b.classList.toggle('tor', !!S.torus);
+  for (var R = -g0; R < n + g0; R++) for (var C = -g0; C < n + g0; C++) {
+    var r = (R + n) % n, c = (C + n) % n, ghost = R !== r || C !== c, e = document.createElement('div'), g = S.reg[r][c];
+    e.className = 'cell' + (ghost ? ' ghost' : ''); e.style.background = S.colors[g];
+    if (!ghost) { e.dataset.r = r; e.dataset.c = c; }
+    var side = function (a, bb) {
+      if (!ghost && (a < 0 || bb < 0 || a >= n || bb >= n)) return S.torus ? '3px solid #ff7a52' : '2px solid #241311';
+      var a2 = (a + n) % n, b2 = (bb + n) % n;
+      return S.reg[a2][b2] !== g ? '2px solid #241311' : '0.5px solid rgba(36,19,17,.25)';
+    };
+    if (ghost) e.style.border = '1px solid rgba(20,8,8,.35)'; else { e.style.borderTop = side(r - 1, c); e.style.borderBottom = side(r + 1, c); e.style.borderLeft = side(r, c - 1); e.style.borderRight = side(r, c + 1); }
+    if (!ghost) {
+      if (R === 0) e.style.borderTop = side(-1, c); if (R === n - 1) e.style.borderBottom = side(n, c);
+      if (C === 0) e.style.borderLeft = side(r, -1); if (C === n - 1) e.style.borderRight = side(r, n);
+    }
+    e._r = r; e._c = c; els.push(e); b.appendChild(e);
   }
-  var w = $('wrap'); w.classList.toggle('torus', !!S.torus);
-  w.querySelectorAll('.edge').forEach(function (x) { x.remove(); });
-  if (S.torus) ['h t', 'h b', 'v l', 'v r'].forEach(function (k) { var x = document.createElement('i'); x.className = 'edge ' + k; w.appendChild(x); });
   fit();
 }
 function fit() { var w = Math.min(window.innerWidth - 28, 532, window.innerHeight - 300); $('wrap').style.width = Math.max(260, w) + 'px'; }
 window.addEventListener('resize', function () { if (S) fit(); });
 function paint(ev) {
-  var cells = $('board').children, n = S.n;
-  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
-    var e = cells[r * n + c], on = !!st[r][c];
+  var blk = si === 0 ? blocked() : null;
+  els.forEach(function (e) {
+    var r = e._r, c = e._c, on = !!st[r][c];
     if (on && !e.firstChild) { var p = document.createElement('span'); p.className = 'pc'; p.style.backgroundImage = 'url(img/staff-' + ((r * 7 + c * 3) % 9 + 1) + '.webp)'; e.appendChild(p); }
     if (!on && e.firstChild) e.innerHTML = '';
     e.classList.toggle('bad', !!ev.bad[[r, c]]);
-  }
+    e.classList.toggle('blk', !!(blk && !on && blk[r][c]));
+  });
   $('undo').disabled = !hist.length; $('redo').disabled = !fut.length;
+}
+function blocked() {
+  var n = S.n, q = S.q, row = [], col = [], grp = [], out = [];
+  for (var i = 0; i < n; i++) { row.push(0); col.push(0); grp.push(0); out.push(new Array(n).fill(0)); }
+  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (st[r][c]) { row[r]++; col[c]++; grp[S.reg[r][c]]++; }
+  for (r = 0; r < n; r++) for (c = 0; c < n; c++) {
+    if (st[r][c]) { for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) { var rr = r + a, cc = c + b; if (S.torus) { rr = (rr + n) % n; cc = (cc + n) % n; } if (rr >= 0 && cc >= 0 && rr < n && cc < n) out[rr][cc] = 1; } }
+    if (row[r] >= q || col[c] >= q || grp[S.reg[r][c]] >= q) out[r][c] = 1;
+  }
+  return out;
 }
 function elapsed() { return Math.round((acc + (t0 ? Date.now() - t0 : 0)) / 1000); }
 function tick() { $('clock').textContent = clock(elapsed()); }
