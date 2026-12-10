@@ -987,7 +987,7 @@ var MEMOS = {
  ]
 };
 var CHAPTER_SIZE = 20, SET_VERSION = 242;
-var BUILD = '12월 04일 21:05';
+var BUILD = '12월 10일 19:54';
 
 var $ = function (id) { return document.getElementById(id); };
 var boardEl = $('board'), bubbleEl = $('bubble');
@@ -1256,6 +1256,7 @@ function artPlace() {
 }
 function artTick(t) {
   if (!artOnHome()) { artRun = false; steamFree(); return; }
+  if (!steamGl && !steamTried) steamInit();
   var move = artMoveOn();
   if (move && !artGyro) { var s = t / 1000; artTx = Math.sin(s * 0.33) * 0.75; artTy = Math.sin(s * 0.25 + 1) * 0.5; }
   if (!move) { artTx = 0; artTy = 0; }
@@ -1287,14 +1288,17 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 // 찻잔 김: 작은 WebGL 캔버스에 셰이더로 그린다 (안 되면 김 없이)
 // 게임하는 동안 폰이 숨은 캔버스의 그래픽 메모리를 비우거나 망가뜨리는 일이 있어(처음 화면으로 돌아오면 김이 깨져 보임),
 // 처음 화면을 떠날 때 캔버스를 버리고, 돌아올 때 새 캔버스로 다시 만든다
-var steamGl = null, steamOk = false, steamT = null;
+var steamGl = null, steamOk = false, steamT = null, steamTried = false;
+// 김을 내려놓을 때 캔버스도 같이 숨긴다. 맥락만 잃고 캔버스를 그대로 두면 안드로이드 크롬이 그 자리에 흰 네모와 찡그린 얼굴을 그린다
 function steamFree() {
+  steamTried = false;
+  var cv = $('steamGl'); if (cv) cv.style.visibility = 'hidden';
   if (!steamGl) return;
   try { var ext = steamGl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); } catch (e) {}
   steamGl = null; steamOk = false; steamT = null;
 }
 function steamInit() {
-  steamFree();
+  steamFree(); steamTried = true;
   var old = $('steamGl'); if (!old) return;
   var c = document.createElement('canvas'); c.id = 'steamGl'; c.className = old.className; c.width = 170; c.height = 150;
   old.parentNode.replaceChild(c, old);
