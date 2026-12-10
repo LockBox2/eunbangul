@@ -53,7 +53,7 @@ button { font: inherit; }
 .cell .pc { position: absolute; inset: 4% 6% 3%; background: center bottom / contain no-repeat; animation: pop .2s ease-out; }
 
 .cell { border-style: solid; }
-.board.tor { border: 0; background: transparent; box-shadow: none; overflow: visible; }
+.board.tor { border-width: 5px; border-top-color: #f2c14e; border-bottom-color: #f2c14e; border-left-color: #5fc8e0; border-right-color: #5fc8e0; }
 .cell.ghost { opacity: .45; pointer-events: none; filter: saturate(.6); }
 .cell.ghost .pc { animation: none; }
 .cell.blk::after { content: ""; position: absolute; inset: 0; background: rgba(30,10,10,.30); pointer-events: none; }
@@ -141,7 +141,7 @@ function cardHtml(k) {
     cellsSvg(4, [[1, 1, 'r'], [2, 2, 'r']]) + '</svg><p class="muted">대각선으로 닿아도 붙은 거예요. 이렇게 서면 빨갛게 떠요.</p></div>';
   if (k === 'torus') return '<div class="card"><h3>이번 주: 둥근 영지</h3><p>판의 <b>왼쪽 끝과 오른쪽 끝, 맨 위와 맨 아래가 서로 붙어 있는 걸로</b> 칩니다.</p><p>그래서 맨 왼쪽 칸에 관리원이 서면, <b>같은 높이의 맨 오른쪽 칸과 그 바로 위·아래 칸</b>에도 못 서요. 위아래도 똑같아요.</p>' +
     cellsSvg(5, [[2, 0, 'p'], [1, 0, 'x'], [3, 0, 'x'], [1, 1, 'x'], [2, 1, 'x'], [3, 1, 'x'], [1, 4, 'w'], [2, 4, 'w'], [3, 4, 'w']]) +
-    '</svg><p class="muted">빨간 세 칸이 "반대편 끝이라 붙은" 칸이에요.</p><p>판 바깥에 흐리게 보이는 줄은 <b>반대편 끝 줄을 비춰 놓은 것</b>이에요. 흐린 줄에 관리원이 보이면, 그 옆엔 못 선다는 뜻이에요. 1단계에선 못 서는 칸을 어둡게 칠해 드려요.</p></div>';
+    '</svg><p class="muted">빨간 세 칸이 "반대편 끝이라 붙은" 칸이에요.</p><p>판 테두리 색이 표시예요. <b>노란 테두리(위·아래)끼리, 파란 테두리(왼쪽·오른쪽)끼리</b> 이어져 있어요. 1단계에선 못 서는 칸을 어둡게 칠해 드려요.</p></div>';
   if (k === 'hell') return '<div class="card"><h3>지옥의 규칙</h3><p>메모 모드도 X도 없습니다. 칸을 누르면 바로 관리원이 서고, 다시 누르면 내려옵니다. 막시밀리안도, 막혔다는 알림도 없습니다. 규칙에 바로 걸리는 자리(붙음·한 줄에 너무 많음)만 빨갛게 표시돼요.</p></div>';
   return '';
 }
@@ -198,7 +198,7 @@ var WHY = {
 function sayLine(t) { $('say').textContent = t; }
 var els = [];
 function build() {
-  var n = S.n, b = $('board'), g0 = S.torus ? 1 : 0, m = n + 2 * g0;
+  var n = S.n, b = $('board'), g0 = 0, m = n + 2 * g0;
   b.style.gridTemplateColumns = 'repeat(' + m + ', 1fr)'; b.innerHTML = ''; els = [];
   b.classList.toggle('tor', !!S.torus);
   for (var R = -g0; R < n + g0; R++) for (var C = -g0; C < n + g0; C++) {
@@ -206,7 +206,7 @@ function build() {
     e.className = 'cell' + (ghost ? ' ghost' : ''); e.style.background = S.colors[g];
     if (!ghost) { e.dataset.r = r; e.dataset.c = c; }
     var side = function (a, bb) {
-      if (!ghost && (a < 0 || bb < 0 || a >= n || bb >= n)) return S.torus ? '3px solid #ff7a52' : '2px solid #241311';
+      if (!ghost && (a < 0 || bb < 0 || a >= n || bb >= n)) return '2px solid #241311';
       var a2 = (a + n) % n, b2 = (bb + n) % n;
       return S.reg[a2][b2] !== g ? '2px solid #241311' : '0.5px solid rgba(36,19,17,.25)';
     };
