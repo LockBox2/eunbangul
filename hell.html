@@ -36,6 +36,15 @@ button { font: inherit; }
 .st .bt { font-size: .9em; color: var(--gold); text-align: right; white-space: nowrap; }
 .st:disabled { opacity: .42; cursor: default; }
 .st .nm, .st .ds { display: block; }
+.wrank { margin-top: 14px; padding: 12px 14px; border-radius: 14px; border: 1px solid #6b4a2a; background: rgba(30,20,10,.6); }
+.wrank h3 { margin: 0 0 6px; font-family: var(--display); color: #f3e3c3; font-size: 1.02em; }
+.wrank ol { margin: 0; padding: 0; list-style: none; }
+.wrank li { display: flex; gap: 10px; padding: 4px 0; border-bottom: 1px solid rgba(201,173,142,.18); font-size: .92em; }
+.wrank li b { width: 1.6em; color: var(--gold); text-align: right; }
+.wrank li span { flex: 1; }
+.wrank li em { font-style: normal; color: #e3cdb0; font-variant-numeric: tabular-nums; }
+.wrank li.mine span { color: var(--gold); font-weight: 700; }
+.wrank p { margin: 6px 0 0; font-size: .86em; color: #c9ad8e; }
 .st.s6 { border-color: #c08a3e; box-shadow: 0 0 22px rgba(232,170,80,.22) inset; }
 .ghost { margin-top: 16px; width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #6b4a2a; background: transparent; color: #e3cdb0; cursor: pointer; }
 .back { display: inline-block; margin-top: 18px; color: #c9ad8e; font-size: .9em; }
@@ -108,6 +117,7 @@ table.ord td:first-child { color: #7a4a15; white-space: nowrap; }
     <p class="sub" id="sub">이번 주 일정을 불러오는 중이에요…</p>
     <div class="chips" id="chips"></div>
     <div class="stages" id="stages"></div>
+    <div class="wrank" id="wrank" hidden></div>
     <button class="ghost" id="rulesBtn">이번 주 규칙 다시 보기</button>
     <a class="back" href="./">← 은방울 관리일지로</a>
   </section>
@@ -130,6 +140,7 @@ table.ord td:first-child { color: #7a4a15; white-space: nowrap; }
 </main>
 <div class="veil" id="rulesVeil"><div class="sheet" id="rulesSheet"></div></div>
 <div class="veil" id="doneVeil"><div class="sheet" id="doneSheet"></div></div>
+<script src="fb.js"></script>
 <script>
 'use strict';
 // ── 특별 주간 순회: 주마다 규칙 둘(A·B)을 묶는다. 1단계 A만, 2단계 B만, 3~6단계 둘 다 ──
@@ -145,9 +156,8 @@ function weekAbs() { var m = /[?&]week=(\d+)/.exec(location.search); if (m) retu
 var WABS = weekAbs(), WIDX = ((WABS % WEEKS) + WEEKS) % WEEKS;
 var save = { w: {} };
 try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.w) save = o; } catch (e) {}
-var cur = save.w[WABS] = save.w[WABS] || { best: {}, cleared: {}, seen: 0 };
-// 시험판(1주차) 기록 옮겨 오기
-if (WABS === 0 && !cur.moved) { try { var old = JSON.parse(localStorage.getItem('eunbangul-hell-v4') || 'null'); if (old) { cur.best = old.best || {}; cur.cleared = old.cleared || {}; cur.seen = old.seen || 0; } } catch (e) {} cur.moved = 1; }
+var cur = { best: {}, cleared: {}, seen: 0 };
+
 function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
 
 // ── 규칙 카드 그림 ──
@@ -359,7 +369,7 @@ function start(i) {
   acc = 0; t0 = Date.now(); clearInterval(timer); timer = setInterval(tick, 500); tick();
   window.scrollTo(0, 0);
 }
-function toList() { clearInterval(timer); S = null; $('play').hidden = true; $('list').hidden = false; renderList(); }
+function toList() { clearInterval(timer); S = null; $('play').hidden = true; $('list').hidden = false; renderList(); showRank(); }
 $('toList').onclick = toList;
 function shot() { return { st: st.map(function (x) { return x.slice(); }), notes: notes.map(function (x) { return x.slice(); }) }; }
 function load(o) { st = o.st; notes = o.notes; }
@@ -420,7 +430,7 @@ function win() {
   var first = !cur.best[si], better = !cur.best[si] || t < cur.best[si];
   if (first) cur.first = cur.first || {}, cur.first[si] = t;
   if (better) cur.best[si] = t; cur.cleared[si] = 1; store();
-  if (window.onSpecialClear) try { window.onSpecialClear(WABS, si, t, first); } catch (e) {}
+  if (first) pushFirsts();
   var last = si === STAGES.length - 1;
   $('doneSheet').innerHTML = '<h2>' + (si + 1) + '단계 통과 · ' + NAMES[si] + '</h2><div class="big">' + clockKo(t) + '</div>' +
     '<p class="muted">' + (better && !first ? '최고 기록을 새로 썼어요!' : first ? '첫 통과 기록이에요.' : '최고 기록 ' + clockKo(cur.best[si])) + '</p>' +
@@ -430,11 +440,30 @@ function win() {
   if ($('nextSt')) $('nextSt').onclick = function () { $('doneVeil').classList.remove('on'); start(si + 1); };
   $('toListB').onclick = function () { $('doneVeil').classList.remove('on'); toList(); };
 }
+// ── 이번 주 순위 ──
+function nick() { try { var o = JSON.parse(localStorage.getItem('eunbangul-ilji') || 'null'); return o && o.lbName || ''; } catch (e) { return ''; } }
+function pushFirsts() {
+  if (!window.FB || !nick()) return Promise.resolve();
+  cur.sent = cur.sent || {};
+  var todo = Object.keys(cur.first || {}).filter(function (k) { return !cur.sent[k]; });
+  return todo.reduce(function (p, k) { return p.then(function () { return FB.weekPush(WABS, nick(), Number(k), cur.first[k]).then(function (ok) { if (ok) { cur.sent[k] = 1; store(); } }); }); }, Promise.resolve()).catch(function () {});
+}
+function showRank() {
+  if (!window.FB) return;
+  pushFirsts().then(function () { return FB.weekBoard(WABS); }).then(function (b) {
+    var f = b.full, h = f.top.slice(0, 5).map(function (r) { return '<li class="' + (r.mine ? 'mine' : '') + '"><b>' + r.rank + '</b><span></span><em>' + clock(r.t) + '</em></li>'; }).join('');
+    var el = $('wrank'); el.hidden = false;
+    el.innerHTML = '<h3>이번 주 순위 · 완주(3~6단계 합)</h3><ol>' + (h || '<li><span>아직 아무도 6단계까지 깨지 않았어요.</span></li>') + '</ol><p id="wme"></p>';
+    var spans = el.querySelectorAll('li span'); f.top.slice(0, 5).forEach(function (r, i) { spans[i].textContent = r.name; });
+    $('wme').textContent = !nick() ? '순위에 오르려면 본 게임 「순위표」에서 이름을 정해 주세요.' : (f.me ? '내 완주 ' + f.me.rank + '위 · ' + clock(f.me.t) : '') + (b.free.me ? (f.me ? ' · ' : '') + '1~2단계 ' + b.free.me.rank + '위 · ' + clock(b.free.me.t) : '') || '단계를 깨면 첫 통과 시간이 순위에 올라가요.';
+  }, function () {});
+}
 // ── 이번 주 불러오기 ──
 function boot(w) {
+  var wk = WABS + ':' + (w.v || ''); cur = save.w[wk] = save.w[wk] || { best: {}, cleared: {}, seen: 0 };
   WEEK = w; WEEK.title = wa(RULES[w.a].name) + ' ' + RULES[w.b].name;
   STAGES = w.stages;
-  renderList();
+  renderList(); showRank();
   if (!cur.seen) showRules();
 }
 fetch('weeks/w' + (WIDX + 1) + '.json').then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(boot, function () { $('sub').textContent = '이번 주 일정을 못 불러왔어요. 인터넷을 확인하고 다시 열어 주세요.'; });
