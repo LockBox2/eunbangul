@@ -67,6 +67,11 @@ button { font: inherit; }
 .cell.ghost { opacity: .45; pointer-events: none; filter: saturate(.6); }
 .cell.ghost .pc { animation: none; }
 .cell.blk::after { content: ""; position: absolute; inset: 0; background: rgba(30,10,10,.30); pointer-events: none; }
+.cell.fixed .pc { animation: none; }
+.cell.fixed { box-shadow: inset 0 0 0 2.5px #c9a24a; }
+.cell .tag { position: absolute; left: 50%; bottom: 1px; transform: translateX(-50%); font-size: 9px; line-height: 1.3; padding: 0 3px; border-radius: 5px; background: #8a5a1f; color: #fff; white-space: nowrap; pointer-events: none; }
+.cell .crest { position: absolute; left: 1px; top: 1px; width: 13px; height: 13px; border-radius: 50%; font-size: 8px; line-height: 13px; text-align: center; color: #fff; background: #c2412a; pointer-events: none; z-index: 1; }
+.cell .crest.c1 { background: #3c5aa6; }
 .cell.hole::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(110,95,75,.75) 0 3px, rgba(205,192,174,.85) 3px 7px); }
 .cell.hole, .cell.sign { cursor: default; }
 .cell .sg { position: absolute; inset: 9%; border-radius: 6px; background: #e8c98f; border: 1.5px solid #9a6a2a; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
@@ -144,7 +149,7 @@ table.ord td:first-child { color: #7a4a15; white-space: nowrap; }
 <script>
 'use strict';
 // ── 특별 주간 순회: 주마다 규칙 둘(A·B)을 묶는다. 1단계 A만, 2단계 B만, 3~6단계 둘 다 ──
-var WEEKS = 13;
+var WEEKS = 35;
 var EPOCH = Date.UTC(2026, 11, 6, 15); // 2026-12-07(월) 00:00 한국 시간 = 1주차
 var NAMES = ['사전 답사', '길 익히기', '첫 순회', '겹치는 일정', '빽빽한 장부', '백작가의 호출'];
 var KEY = 'eunbangul-special-v1';
@@ -176,6 +181,9 @@ function cellsSvg(n, marks, cols) {
     else if (m[2] === 'h') out += box('url(#' + hid + ')', '#8d7f6c');
     else if (m[2] === 'a') out += box('#e8c98f', '#9a6a2a', 1.5) + '<g transform="translate(' + x + ' ' + y + ') rotate(' + ({ r: 0, d: 90, l: 180, u: 270 })[m[3]] + ')"><path d="M-8 0H6M1 -6L7 0L1 6" stroke="#5a3510" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>';
     else if (m[2] === 'n') out += box('#e8c98f', '#9a6a2a', 1.5) + '<text x="' + x + '" y="' + (y + 6) + '" text-anchor="middle" font-size="17" font-weight="700" fill="#5a3510">' + m[3] + '</text>';
+    else if (m[2] === 'k') out += box('#fff3c8', '#c9a24a', 2.5) + person + '<text x="' + x + '" y="' + (y + 14) + '" text-anchor="middle" font-size="8" font-weight="700" fill="#7a4a15">' + m[3] + '</text>';
+    else if (m[2] === 'f') out += '<circle cx="' + (X + 7) + '" cy="' + (Y + 7) + '" r="6" fill="' + m[3] + '"/><text x="' + (X + 7) + '" y="' + (Y + 10) + '" text-anchor="middle" font-size="8" fill="#fff">⚔</text>';
+    else if (m[2] === 's') out += box('rgba(194,65,42,.15)', '#e0b4a8');
     else if (m[2] === 'g') out += box('none', '#3a8a3a', 2.5).replace('/>', ' stroke-dasharray="4 3"/>');
   });
   return out + '</svg>';
@@ -209,6 +217,19 @@ var RULES = {
   count: { name: '소문난 집', line: '숫자 칸은 둘레 여덟 칸에 선 관리원 수예요. 숫자 칸엔 못 서요.',
     card: function () { return '<p>숫자가 적힌 칸은 <b>소문난 집</b>이에요. 숫자는 <b>둘레 여덟 칸(대각선 포함)에 선 관리원 수</b>예요. 숫자 칸에도 관리원은 못 서요.</p>' +
       cellsSvg(5, [[2, 2, 'n', 2], [1, 1, 'p'], [3, 3, 'p'], [1, 2, 'g'], [1, 3, 'g'], [2, 1, 'g'], [2, 3, 'g'], [3, 1, 'g'], [3, 2, 'g']]) + '<p class="muted">2: 둘레 여덟 칸 중 딱 두 칸에 관리원이 있어요. 둥근 영지 주간엔 반대편 끝 칸도 둘레예요.</p>'; } },
+  feud: { name: '사이 나쁜 집안', line: '같은 문장(⚔)이 붙은 두 댁은 사이가 나빠요. 두 집안 관리원은 둘레 두 칸 안에 같이 못 서요.',
+    card: function () { var col = function (r, c) { return c < 2 ? '#ffd2c2' : c > 2 ? '#c0d3ff' : '#efe6d4'; };
+      return '<p>같은 색 <b>문장(⚔)</b>이 붙은 두 댁은 <b>사이 나쁜 집안</b>이에요. 두 집안의 관리원은 서로 <b>둘레 두 칸 안에 같이 설 수 없어요.</b></p>' +
+      cellsSvg(5, [[0, 0, 'f', '#c2412a'], [0, 3, 'f', '#c2412a'], [2, 1, 'r'], [3, 3, 'r']], col) + '<p class="muted">빨간 댁과 파란 댁은 사이가 나빠서, 두 칸 안으로 가까이 서면 빨갛게 떠요. 다른 댁과는 상관없어요.</p>'; } },
+  lonely: { name: '외딴 집', line: '이번 주엔 다들 외딴 집이에요. 관리원끼리 둘레 두 칸 안에 같이 못 서요.',
+    card: function () { var m = [[2, 2, 'p']]; for (var r = 0; r < 5; r++) for (var c = 0; c < 5; c++) if (r !== 2 || c !== 2) m.unshift([r, c, 's']); m.push([0, 4, 'x'], [4, 0, 'x']);
+      return '<p>관리원끼리 붙으면 안 되는 범위가 한 칸 더 넓어져요. <b>둘레 두 칸 안(5×5)에는 다른 관리원이 설 수 없어요.</b> 칸이 넉넉한 11×11 판에서만 나와요.</p>' + cellsSvg(5, m) + '<p class="muted">가운데 관리원 둘레 스물네 칸엔 아무도 못 와요.</p>'; } },
+  kaethe: { name: '케테', line: '케테가 수도에서 놀러 왔어요! 케테 대각선 옆에 딱 한 명이 붙어 서요.',
+    card: function () { return '<p><b>케테가 수도에서 놀러 왔어요.</b> 케테는 처음부터 판에 서 있어요(이름표). 반가워서 <b>대각선 옆에 딱 한 명이 붙어 서요.</b> 가로·세로로 붙는 건 여전히 안 돼요.</p>' +
+      cellsSvg(4, [[1, 1, 'k', '케테'], [2, 2, 'p'], [0, 1, 'x'], [1, 0, 'x'], [1, 2, 'x'], [2, 1, 'x'], [0, 0, 'g'], [0, 2, 'g'], [2, 0, 'g']]) + '<p class="muted">케테 대각선 네 칸(초록·관리원 자리) 중 딱 한 칸에 관리원이 서요. 케테도 그 줄·그 댁의 한 명으로 쳐요.</p>'; } },
+  martha: { name: '마르타', line: '마르타 언니는 혼자 넓게 맡아요. 마르타 둘레 두 칸 안엔 아무도 못 와요.',
+    card: function () { var m = [[2, 2, 'k', '마르타']]; for (var r = 0; r < 5; r++) for (var c = 0; c < 5; c++) if (r !== 2 || c !== 2) m.unshift([r, c, 's']);
+      return '<p><b>마르타</b>는 처음부터 판에 서 있어요(이름표). 혼자서 넓게 맡는 사람이라, <b>마르타 둘레 두 칸 안(5×5)엔 다른 관리원이 못 와요.</b></p>' + cellsSvg(5, m) + '<p class="muted">마르타 둘레 스물네 칸이 다 비어요. 마르타도 그 줄·그 댁의 한 명으로 쳐요.</p>'; } },
   diag: { name: '대각선 순회', line: '대각선 줄에도 한 명만 설 수 있어요. 비스듬한 줄도 다 봐야 해요.',
     card: function () { return '<p>가로·세로뿐 아니라 <b>대각선 줄(↘, ↙ 둘 다)에도 관리원이 한 명까지만</b> 설 수 있어요. 두 명 순회 주간엔 두 명까지예요.</p>' +
       cellsSvg(5, [[0, 0, 'r'], [3, 3, 'r'], [1, 1, 'g'], [2, 2, 'g'], [4, 4, 'g']]) + '<p class="muted">떨어져 있어도 같은 대각선 줄이면 안 돼요.</p>'; } }
@@ -252,9 +273,14 @@ $('rulesBtn').onclick = function () { if (WEEK) showRules(); };
 var S = null, st = null, notes = null, memoOn = false, lastTap = null, hist = [], fut = [], t0 = 0, acc = 0, timer = null, done = false, si = 0;
 function d(a, b) { var x = Math.abs(a - b); return S.torus ? Math.min(x, S.n - x) : x; }
 function wraps(a, b) { return S.torus && Math.abs(a - b) > 1 && Math.abs(a - b) === S.n - 1; }
+function isAt(p, r, c) { return p && p[0] === r && p[1] === c; }
 function clashKind(r1, c1, r2, c2) {
-  var dr = d(r1, r2), dc = d(c1, c2);
-  if (dr <= 1 && dc <= 1) return (wraps(r1, r2) || wraps(c1, c2)) ? 'wrap' : 'near';
+  var dr = d(r1, r2), dc = d(c1, c2), ch = Math.max(dr, dc);
+  if (S.kaethe && dr === 1 && dc === 1 && (isAt(S.kaethe, r1, c1) || isAt(S.kaethe, r2, c2))) return null;
+  if (S.martha && ch <= 2 && (isAt(S.martha, r1, c1) || isAt(S.martha, r2, c2))) return 'martha';
+  if (S.lonely && ch <= 2) return 'lonely';
+  if (ch <= 1) return (wraps(r1, r2) || wraps(c1, c2)) ? 'wrap' : 'near';
+  if (S.feud && ch <= 2) { var g = S.reg[r1][c1], h = S.reg[r2][c2]; for (var i = 0; i < S.feud.length; i++) { var f = S.feud[i]; if ((f[0] === g && f[1] === h) || (f[0] === h && f[1] === g)) return 'feud'; } }
   return null;
 }
 function nbrs(r, c) { var out = [], n = S.n; for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) { if (!a && !b) continue; var rr = r + a, cc = c + b; if (S.torus) { rr = (rr + n) % n; cc = (cc + n) % n; } if (rr < 0 || cc < 0 || rr >= n || cc >= n) continue; out.push([rr, cc]); } return out; }
@@ -276,6 +302,9 @@ function evaluate() {
     if (col[p[1]] > q) { bad[p] = 1; why = why || 'col'; }
     if (grp[S.reg[p[0]][p[1]]] > q) { bad[p] = 1; why = why || 'house'; }
   });
+  if (S.kaethe) { var kb = pcs.filter(function (p) { return d(p[0], S.kaethe[0]) === 1 && d(p[1], S.kaethe[1]) === 1; });
+    if (kb.length > 1) { kb.forEach(function (p) { bad[p] = 1; }); why = why || 'kaethe'; }
+    else if (pcs.length === n * q && kb.length !== 1) { bad[S.kaethe] = 1; why = why || 'kaethe'; } }
   var full0 = pcs.length === n * q && !Object.keys(bad).length;
   (S.clues || []).forEach(function (k) {
     if (k.t === 'n') { var m = nbrs(k.r, k.c).filter(function (x) { return st[x[0]][x[1]] === 2; }).length; if (m > k.v || (full0 && m !== k.v)) { bad[[k.r, k.c]] = 1; why = why || 'count'; } }
@@ -288,7 +317,7 @@ function evaluate() {
 }
 var WHY = {
   near: '관리원끼리 붙었어요. 대각선도 안 돼요.', wrap: '둥근 영지라 끝과 끝도 이웃이에요. 반대편 끝 사람과 붙었어요.',
-  sep: '한 댁의 두 사람은 같은 줄에 못 서요.', diag: '같은 대각선 줄에 너무 많이 섰어요.', count: '빨간 숫자 칸 둘레의 관리원 수가 숫자와 안 맞아요.', arrow: '빨간 이정표가 가리키는 쪽에 아무도 없어요.',
+  sep: '한 댁의 두 사람은 같은 줄에 못 서요.', lonely: '외딴 집 주간이라 둘레 두 칸 안에 다른 관리원이 있으면 안 돼요.', martha: '마르타 둘레 두 칸 안엔 아무도 못 와요.', feud: '사이 나쁜 두 집안 관리원이 너무 가까워요.', kaethe: '케테 대각선 옆엔 딱 한 명만 붙어야 해요.', diag: '같은 대각선 줄에 너무 많이 섰어요.', count: '빨간 숫자 칸 둘레의 관리원 수가 숫자와 안 맞아요.', arrow: '빨간 이정표가 가리키는 쪽에 아무도 없어요.',
   row: '한 가로줄에 너무 많이 섰어요.', col: '한 세로줄에 너무 많이 섰어요.', house: '한 댁에 너무 많이 보냈어요.'
 };
 function sayLine(t) { $('say').textContent = t; }
@@ -304,6 +333,7 @@ function build() {
     e.style.borderTop = side(r - 1, c); e.style.borderBottom = side(r + 1, c); e.style.borderLeft = side(r, c - 1); e.style.borderRight = side(r, c + 1);
     e._r = r; e._c = c; els.push(e); b.appendChild(e);
   }
+  (S.feud || []).forEach(function (f, i) { f.forEach(function (g) { for (var k = 0; k < els.length; k++) if (S.reg[els[k]._r][els[k]._c] === g) { var cr = document.createElement('span'); cr.className = 'crest c' + i; cr.textContent = '⚔'; els[k].appendChild(cr); break; } }); });
   fit();
 }
 function fit() { var w = Math.min(window.innerWidth - 28, 532, window.innerHeight - 300); $('wrap').style.width = Math.max(260, w) + 'px'; }
@@ -320,13 +350,14 @@ function paint(ev) {
         if (cl.t === 'n') e.innerHTML = '<span class="sg nm">' + cl.v + '</span>'; }
       e.classList.toggle('bad', !!ev.bad[[r, c]]); return;
     }
+    if (S.fx[r][c]) { if (e._k !== 'fx') { e._k = 'fx'; e.classList.add('fixed'); e.innerHTML = '<span class="pc" style="background-image:url(img/staff-' + (S.fx[r][c] === '케테' ? 3 : 7) + '.webp)"></span><span class="tag">' + S.fx[r][c] + '</span>'; } e.classList.toggle('bad', !!ev.bad[[r, c]]); return; }
     var key = v + ':' + m;
     if (e._k !== key) {
-      e._k = key; e.innerHTML = '';
+      var crest = e.querySelector('.crest'); e._k = key; e.innerHTML = ''; if (crest) e.appendChild(crest);
       if (v === 2) { var p = document.createElement('span'); p.className = 'pc'; p.style.backgroundImage = 'url(img/staff-' + ((r * 7 + c * 3) % 9 + 1) + '.webp)'; e.appendChild(p); }
-      else if (v === 1) e.innerHTML = '<span class="x">✕</span>';
-      else if (m === 1) e.innerHTML = '<span class="mx">✕</span>';
-      else if (m === 2) e.innerHTML = '<span class="mp"></span>';
+      else if (v === 1) e.insertAdjacentHTML('beforeend', '<span class="x">✕</span>');
+      else if (m === 1) e.insertAdjacentHTML('beforeend', '<span class="mx">✕</span>');
+      else if (m === 2) e.insertAdjacentHTML('beforeend', '<span class="mp"></span>');
     }
     e.classList.toggle('bad', !!ev.bad[[r, c]]);
     e.classList.toggle('blk', !!(blk && v !== 2 && blk[r][c]));
@@ -343,7 +374,8 @@ function blocked() {
   for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (st[r][c] === 2) { row[r]++; col[c]++; grp[S.reg[r][c]]++; d1[r + c] = (d1[r + c] || 0) + 1; d2[r - c] = (d2[r - c] || 0) + 1; }
   for (r = 0; r < n; r++) for (c = 0; c < n; c++) {
     if (S.cl[r][c]) continue;
-    if (st[r][c] === 2) nbrs(r, c).forEach(function (x) { out[x[0]][x[1]] = 1; });
+    if (st[r][c] === 2) nbrs(r, c).forEach(function (x) { if (!(S.kaethe && isAt(S.kaethe, r, c) && d(x[0], r) === 1 && d(x[1], c) === 1)) out[x[0]][x[1]] = 1; });
+    if (st[r][c] === 2 && (S.lonely || isAt(S.martha, r, c))) for (var a = -2; a <= 2; a++) for (var b = -2; b <= 2; b++) { var rr = r + a, cc = c + b; if (S.torus) { rr = (rr + n) % n; cc = (cc + n) % n; } if (rr >= 0 && cc >= 0 && rr < n && cc < n) out[rr][cc] = 1; }
     if (row[r] >= q || col[c] >= q || grp[S.reg[r][c]] >= q) out[r][c] = 1;
     if (S.diag && ((d1[r + c] || 0) >= q || (d2[r - c] || 0) >= q)) out[r][c] = 1;
     if (S.sep && st[r][c] === 2) for (var k = 0; k < n; k++) { if (S.reg[r][k] === S.reg[r][c]) out[r][k] = 1; if (S.reg[k][c] === S.reg[r][c]) out[k][c] = 1; }
@@ -361,7 +393,8 @@ function lineFor(i) {
 function start(i) {
   si = i; S = STAGES[i]; done = false; hist = []; fut = [];
   S.cl = []; for (var y = 0; y < S.n; y++) S.cl.push(new Array(S.n).fill(null)); (S.clues || []).forEach(function (k) { S.cl[k.r][k.c] = k; });
-  st = []; notes = []; for (var r = 0; r < S.n; r++) { st.push(new Array(S.n).fill(0)); notes.push(new Array(S.n).fill(0)); } memoOn = false; lastTap = null;
+  S.fx = []; for (var y2 = 0; y2 < S.n; y2++) S.fx.push(new Array(S.n).fill(null)); if (S.kaethe) S.fx[S.kaethe[0]][S.kaethe[1]] = '케테'; if (S.martha) S.fx[S.martha[0]][S.martha[1]] = '마르타';
+  st = blank(); notes = []; for (var r = 0; r < S.n; r++) notes.push(new Array(S.n).fill(0)); memoOn = false; lastTap = null;
   $('ttl').innerHTML = (i + 1) + '단계 · ' + NAMES[i] + '<small>' + descOf(i) + ' · ' + S.n + '×' + S.n + '</small>';
   $('list').hidden = true; $('play').hidden = false;
   build(); paint(evaluate());
@@ -369,12 +402,14 @@ function start(i) {
   acc = 0; t0 = Date.now(); clearInterval(timer); timer = setInterval(tick, 500); tick();
   window.scrollTo(0, 0);
 }
+function blank() { var a = []; for (var r = 0; r < S.n; r++) { a.push(new Array(S.n).fill(0)); for (var c = 0; c < S.n; c++) if (S.fx && S.fx[r][c]) a[r][c] = 2; } return a; }
 function toList() { clearInterval(timer); S = null; $('play').hidden = true; $('list').hidden = false; renderList(); showRank(); }
 $('toList').onclick = toList;
 function shot() { return { st: st.map(function (x) { return x.slice(); }), notes: notes.map(function (x) { return x.slice(); }) }; }
 function load(o) { st = o.st; notes = o.notes; }
 function push() { hist.push(shot()); fut = []; }
 function tap(r, k) {
+  if (S.fx[r][k]) return;
   var now = Date.now(), v = st[r][k], quick = lastTap && lastTap.r === r && lastTap.c === k && now - lastTap.t < 520;
   lastTap = { r: r, c: k, t: now };
   if (memoOn) {
@@ -386,13 +421,14 @@ function tap(r, k) {
   push(); st[r][k] = v === 0 ? 1 : 0; changed(null);
 }
 function place(r, k) {
+  if (S.fx[r][k]) return;
   if (memoOn) { if (st[r][k] !== 0) return; push(); notes[r][k] = notes[r][k] === 2 ? 0 : 2; changed(null); return; }
   push(); st[r][k] = 2; notes[r][k] = 0; changed([r, k]);
 }
 // 누르기·길게 누르기·문질러 X 치기 (본편과 같게)
 var drag = null;
 function cellAt(x, y) { var el = document.elementFromPoint(x, y); while (el && el !== $('board') && !(el.classList && el.classList.contains('cell'))) el = el.parentNode; if (!el || el === $('board') || !el.dataset || el.dataset.r == null) return null; return [Number(el.dataset.r), Number(el.dataset.c)]; }
-function clueAt(r, c) { return !!(S && S.cl[r][c]); }
+function clueAt(r, c) { return !!(S && (S.cl[r][c] || S.fx[r][c])); }
 $('board').addEventListener('pointerdown', function (e) {
   if (done || !S) return;
   var at = cellAt(e.clientX, e.clientY); if (!at || clueAt(at[0], at[1])) return;
@@ -451,7 +487,7 @@ $('undo').onclick = function () { if (!hist.length || done) return; fut.push(sho
 $('redo').onclick = function () { if (!fut.length || done) return; hist.push(shot()); load(fut.pop()); changed(null); };
 $('reset').onclick = function () { if (done) return;
   if (memoOn) { push(); notes = notes.map(function (x) { return x.map(function () { return 0; }); }); changed(null); return; }
-  push(); st = st.map(function (x) { return x.map(function () { return 0; }); }); notes = notes.map(function (x) { return x.map(function () { return 0; }); }); changed(null); };
+  push(); st = blank(); notes = notes.map(function (x) { return x.map(function () { return 0; }); }); changed(null); };
 document.addEventListener('visibilitychange', function () { if (!S || done) return; if (document.hidden) { acc += Date.now() - t0; t0 = 0; } else t0 = Date.now(); });
 var AFTER = ['', '', '판이 한 칸 커져요.', '', '마지막이에요. 백작가에서 부르셨어요.', ''];
 function win() {
