@@ -78,6 +78,9 @@ table.ord td:first-child { color: #7a4a15; white-space: nowrap; }
 .acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
 .acts button { padding: 11px 6px; border-radius: 12px; border: 1px solid #6b4a2a; background: linear-gradient(#3a2a17, #24190f); color: #f1dfc0; cursor: pointer; }
 .acts button:disabled { opacity: .4; }
+#memoApply { display: block; margin: 0 auto 8px; padding: 7px 18px; border-radius: 999px; border: 2px solid #c9a24a; background: linear-gradient(#fff6dc, #f1dca6); color: #3a2a12; font-weight: 700; font-size: .92em; box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+#memoApply b { color: #b4472e; }
+.acts button.memoClear { color: #ffc4ad; border-color: #e87a55; }
 .acts button.on { background: linear-gradient(#e8c46a, #b98a2c); color: #2a1406; border-color: #e8c46a; }
 .cell .x { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #8a2515; font-size: 1.5em; font-weight: 700; pointer-events: none; line-height: 1; }
 .cell .mx { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #3c5aa6; font-size: 1.1em; opacity: .8; pointer-events: none; }
@@ -115,6 +118,7 @@ table.ord td:first-child { color: #7a4a15; white-space: nowrap; }
       <div class="clock" id="clock">0:00</div>
     </div>
     <div class="rina"><i></i><p id="say"></p></div>
+    <button type="button" id="memoApply" hidden>메모대로 세우기 · <b id="memoApplyN">0</b>명</button>
     <div class="wrap" id="wrap"><div class="board" id="board"></div></div>
     <div class="acts">
       <button id="memo">메모</button>
@@ -291,6 +295,18 @@ function paint(ev) {
     e.classList.toggle('blk', !!(blk && v !== 2 && blk[r][c]));
   });
   $('undo').disabled = !hist.length; $('redo').disabled = !fut.length;
+  var rb = $('reset'); rb.classList.toggle('memoClear', memoOn); rb.textContent = memoOn ? '메모 지우기' : '다시 짜기';
+  var mk = 0; for (var r = 0; r < S.n; r++) for (var c = 0; c < S.n; c++) if (notes[r][c] === 2 && st[r][c] === 0) mk++;
+  $('memoApply').hidden = !mk || memoOn || done; $('memoApplyN').textContent = mk;
+}
+function memoApply() {
+  if (done || memoOn) return;
+  var n = S.n, any = false, last = null;
+  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (notes[r][c] && st[r][c] === 0 && !S.cl[r][c]) any = true;
+  if (!any) return;
+  push();
+  for (r = 0; r < n; r++) for (c = 0; c < n; c++) if (st[r][c] === 0 && !S.cl[r][c]) { if (notes[r][c] === 1) { st[r][c] = 1; notes[r][c] = 0; } else if (notes[r][c] === 2) { st[r][c] = 2; notes[r][c] = 0; last = [r, c]; } }
+  changed(last);
 }
 function blocked() {
   var n = S.n, q = S.q, row = [], col = [], grp = [], out = [];
@@ -357,7 +373,10 @@ function changed(placed) {
 }
 $('undo').onclick = function () { if (!hist.length || done) return; fut.push(shot()); load(hist.pop()); changed(null); };
 $('redo').onclick = function () { if (!fut.length || done) return; hist.push(shot()); load(fut.pop()); changed(null); };
-$('reset').onclick = function () { if (done) return; push(); st = st.map(function (x) { return x.map(function () { return 0; }); }); notes = notes.map(function (x) { return x.map(function () { return 0; }); }); changed(null); };
+$('memoApply').onclick = memoApply;
+$('reset').onclick = function () { if (done) return;
+  if (memoOn) { push(); notes = notes.map(function (x) { return x.map(function () { return 0; }); }); changed(null); return; }
+  push(); st = st.map(function (x) { return x.map(function () { return 0; }); }); notes = notes.map(function (x) { return x.map(function () { return 0; }); }); changed(null); };
 document.addEventListener('visibilitychange', function () { if (!S || done) return; if (document.hidden) { acc += Date.now() - t0; t0 = 0; } else t0 = Date.now(); });
 function win() {
   done = true; var t = elapsed(); acc = t * 1000; t0 = 0; clearInterval(timer); tick();
