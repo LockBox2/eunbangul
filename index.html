@@ -75,7 +75,8 @@ button:disabled { opacity: .35; cursor: default; }
 .menu .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .menu .row button { padding-left: 4px; padding-right: 4px; white-space: nowrap; }
 .menu .row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.menu .row.two:has(#openRank[hidden]) { grid-template-columns: 1fr; }
+.menu .row.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.menu .row.four button { font-size: .9em; }
 .ranklist { list-style: none; margin: 8px 0 10px; padding: 0; max-height: 46vh; overflow-y: auto; border-top: 1px solid #d8cfba; }
 .ranklist li { display: grid; grid-template-columns: 2.2em 1fr auto; gap: 8px; align-items: baseline; padding: 7px 4px; border-bottom: 1px solid #e6dfcd; }
 .ranklist li b { font-weight: 700; text-align: right; }
@@ -203,6 +204,11 @@ body.noPat .board .cell:not(.cart) { background-image: none !important; }
 #home .dailybtn:disabled { opacity: .55; }
 #home .champ { margin: 0 0 8px; padding: 6px 12px; border-radius: 10px; background: rgba(255,240,205,.92); color: #4a3216; font-size: .92em; text-align: center; box-shadow: 0 3px 0 rgba(90,60,20,.35); }
 #home .champ b { color: #b3401f; }
+.rtabs { display: flex; gap: 6px; margin: 4px 0 8px; }
+.rtabs button { flex: 1; padding: 8px 4px; border-radius: 10px; border: 1.5px solid #c9a24a; background: #fff8e6; color: #5a3a12; font: inherit; font-size: .92em; }
+.rtabs button.on { background: #c9a24a; color: #fff; font-weight: 700; }
+.rtabs.sub button { padding: 5px 4px; font-size: .84em; }
+.rankhead { margin: 2px 0 6px; text-align: center; font-weight: 700; color: #8a4a12; }
 .infcard .infstat { margin: 6px 0 10px; text-align: center; }
 .infcard .psnote { transform: none; margin: 4px 0 0; }
 .infcard button { width: 100%; }
@@ -569,10 +575,11 @@ button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #
       <button type="button" class="primary" id="resume">순회표 짜기</button>
       <div class="row two">
         <button type="button" class="dailybtn" id="openDaily"><b>오늘의 순회표</b><small id="dailySub"></small></button>
-        <button type="button" id="openRank">은방울 순위</button>
+        <button type="button" class="dailybtn" id="openSpecial"><b>특별 주간 순회</b><small id="specialSub">매주 규칙이 바뀌어요</small></button>
       </div>
-      <div class="row">
+      <div class="row four">
         <button type="button" id="openChapters">일지 펼치기</button>
+        <button type="button" id="openRank">순위표</button>
         <button type="button" id="openStory">이야기</button>
         <button type="button" id="openSettings">설정</button>
       </div>
@@ -701,12 +708,15 @@ button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #
 </div>
 <div class="veil" id="rankVeil" role="dialog" aria-modal="true" aria-labelledby="rk-t">
   <div class="sheet">
-    <h2 id="rk-t">은방울 순위</h2>
+    <h2 id="rk-t">순위표</h2>
+    <div class="rtabs" id="rankTabs"><button type="button" data-tab="day">오늘</button><button type="button" data-tab="week">이번 주</button><button type="button" data-tab="month">이번 달</button></div>
+    <div class="rtabs sub" id="weekParts" hidden><button type="button" data-part="full">완주 (3~6단계)</button><button type="button" data-part="free">1~2단계</button></div>
+    <p class="rankhead" id="rankHead" hidden></p>
     <p class="rankme" id="rankMe"></p>
     <div class="rankname" id="rankNameBox" hidden>
       <label for="rankName">순위표에 올릴 이름</label>
       <div class="two"><input type="text" id="rankName" maxlength="12" autocomplete="off" placeholder="열두 자까지"><button type="button" id="rankSave">올리기</button></div>
-      <small>순위표에 그대로 보입니다. 실명은 쓰지 마세요. 은방울 수와 푼 판 수만 함께 올라갑니다.</small>
+      <small>순위표에 그대로 보입니다. 실명은 쓰지 마세요. 이번 달 은방울, 오늘의 순회표 기록, 특별 순회 기록만 함께 올라갑니다.</small>
     </div>
     <ol class="ranklist" id="rankList" aria-live="polite"></ol>
     <p class="movemsg" id="rankMsg"></p>
@@ -815,6 +825,7 @@ button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #
   </div>
 </div>
 
+<script src="fb.js"></script>
 <script>
 var PUZZLES = [["인수인계",5,"쉬움","AAABBAAABBACCBBCCDDDCCEDD","03142"],["인수인계",5,"쉬움","AAABBAABBBCABBBEEDDDEEDDD","24031"],["인수인계",5,"쉬움","AAAAACAABBCCCBBDCCEBEEEEE","14203"],["인수인계",5,"쉬움","BBAAABBBAABBDCADDDCCDDECC","41302"],["인수인계",5,"쉬움","AAAACABAACEEDDCEEDDCEEEDD","31420"],["인수인계",5,"쉬움","AAAAACCABBCEEBBCEBBDCEEEE","13042"],["인수인계",5,"쉬움","AABBBAABBBACEBDEEEDDEEEDD","03142"],["인수인계",5,"쉬움","AAAAACCAABCCABBCDADBEDDDB","24130"],["인수인계",6,"쉬움","AACBBDAACBBDACCBBDACCBEDACEEEFEEEFFF","031524"],["인수인계",6,"쉬움","BBAAAABBBAAAFDBBBCFDEBCCFDEECCFEECCC","425130"],["인수인계",6,"쉬움","BBBADDBBBADDBECCDDEEECFDEEEFFFEFFFFF","302514"],["인수인계",6,"쉬움","BBBAADCCBBDDCEEDDDEEEDDFEEEFDFEFFFFF","420315"],["인수인계",6,"쉬움","CAAABBCABBBFCDDDBFCDDDFFEEFFFFEFFFFF","240315"],["인수인계",6,"쉬움","BBAAAABBBACADBBCCADDEECCFEEEECFEEEEC","524130"],["인수인계",6,"쉬움","AAAABBCABABFCDBBBFCDDDFFEEDDFFEFFFFF","240315"],["인수인계",6,"쉬움","ABBBBBABBBBBCCDDDDCEEEFDCEEEFFEEEFFF","031524"],["인수인계",6,"보통","BBAAAABBBAAADDCCCAFDEEEAFDEEEAFFEEEA","524130"],["인수인계",6,"보통","AAABBBACABDDACDDDDEEDFFDEEEFFFEFFFFF","031524"],["인수인계",6,"보통","AAAAABACBBBBACCCCDDDDDDDDDDDDEDFFDEE","041352"],["인수인계",6,"보통","BBBBAABCCCCCECCCCDECECCDEEEFDDEFFFFF","402513"],["영지 순회",6,"쉬움","CAAAAACCCBBBCCCBBBCDDDDBDDEDBBEEEEFF","130425"],["영지 순회",6,"쉬움","AAAAAAAAAADBACCDDBCCCDDFCEDDDFEEFFFF","052413"],["영지 순회",6,"쉬움","AABBBBDDBCCCDDDCCFDDECCFDEEEEFDEEFFF","024135"],["영지 순회",6,"쉬움","AAAAABAAAABBACCBBBCCCBFDCEEBFDEEEFFD","042513"],["영지 순회",6,"보통","BAAAAABBBBBACBDDDACEEFDAEEFFFFEFFFFF","520413"],["영지 순회",6,"보통","AAAAABAAABBBCDAABBCDDEEBCFDEEBCFDEEE","350241"],["영지 순회",6,"보통","BBBAAEBCCCCEBBBCEEBDDCEEDDFEEEDFFEEE","403152"],["영지 순회",6,"보통","BBAAACBBBBACEFDDDCEFFDDDEFFFFDEFFFFD","415302"],["영지 순회",6,"보통","CCAAABCCAAABCCADDBCAADDDEAEEEFEEEEFF","251304"],["영지 순회",6,"어려움","AABBBBADDCCBDDDCCEDFFEEEDFEEEEFFFEEE","153042"],["영지 순회",7,"쉬움","CCCAAABCCCAADBECCAADDECAADDDECAADDFEAAAAFFGGAAAFF","3624051"],["영지 순회",7,"쉬움","BBBBCAADBBBCCCDDDDCGCEEFDGGGEEFFGGGEFFFGGGEEGGGGG","5163024"],["영지 순회",7,"쉬움","BBBBBACDDBBBACDBBBCCCDDDEEFFDDEEEFFDDEGEFFDGGGEFF","5240361"],["영지 순회",7,"쉬움","BBAAAAFBBACCFFBBBCCFFDBBCCFFDBEEFFFGEEEFFFGGGEEFF","5140362"],["영지 순회",7,"보통","EEBBBAAEBBBDACEEEBDACEEDDDACEEFDDAAEEFDDAGEFFFGGG","5163024"],["영지 순회",7,"보통","CAABBBBCABBBEBCCDDBEBFDDDEEEFDDEEGEFDGGGGEFGGGGGG","2413605"],["영지 순회",7,"보통","AABBBBBACCCBBBAAACCCEDAAACCEDAEEEEEDDDDEEFDDGGFFF","1530462"],["영지 순회",7,"보통","DDBBAAADBBCCCCDDCCCCCDDDCCCCDDEEFCCDDGEFCGGGGGGGG","5130246"],["영지 순회",7,"보통","CCCBBAACCDDBBECCDDEBEFCDDEEEFFFDGEGFFFFGGGFFFGGGG","6402513"],["영지 순회",7,"어려움","BBAAAAABBBAAAACCBBBAACCDDDDFCCEEDDFGCEFFFFGGEEEEF","4205361"],["영지 순회",6,"쉬움","BAAAAABBAAAABBCCAADCCCEEFFFEEEFFFFEE","413052","331"],["영지 순회",6,"쉬움","BBBBACDDBBBCDDBBCCDDDECEDEEEEEFFFFFF","425031","221"],["영지 순회",6,"쉬움","AAABBDAAABBDACCCBDACBBBDACEEBDAFEEEE","042531","101"],["영지 순회",6,"쉬움","AAABBBAAAACBDDACCBDDDCCBDDEEEEDEEEFE","153024","221"],["영지 순회",6,"쉬움","EAABBDEAABBDEECDBDEEEDDDEEEFFDEEFFFF","142503","301"],["영지 순회",6,"쉬움","AAAABBAABBBBACDBEECCDDEEDDDDEEDFFDEE","041352","511"],["영지 순회",6,"쉬움","ACCBBEACCBBECCFDBECCFDDEFFFDFEFFFFFF","041352","311"],["영지 순회",6,"쉬움","BBBAAABCBAAABCCEADBFEEDDBFEEDDBFEDDD","402531","201"],["영지 순회",6,"쉬움","CEBBAACEBBAACEDBBACEDDDDCEEDDFCCEDDF","420315","141"],["영지 순회",6,"쉬움","AAABBCDDBBCCDDDCCEDDDDCEFDDFEEFFFFEE","024153","551"],["영지 순회",6,"쉬움","ABBBCCABBBCCDDBCCCDDEECCDFFEECFFFFEE","035142","101"],["영지 순회",6,"쉬움","BBAAACDBBCCCDBBCCCDBBCCCDDFEEFFFFFFF","425031","441"],["영지 순회",6,"보통","CAAABBCAABBBCADBEECCDEEECFFFFECFFFFE","140253","221"],["영지 순회",6,"보통","AAABBBCADBBECDDDBECFDDEEFFDEEEFFEEEE","240351","311"],["영지 순회",6,"보통","AABBBBAABBCCAABBCCADDCCCDDEECFDFFFFF","024135","201"],["영지 순회",6,"보통","BBBBAABDDCCCBDDCCCDDDECEDFFEEEDFFFFF","503142","041"],["영지 순회",6,"보통","AAABBCABBBCCABBCCCADDDCCAEEDDDEEFFFF","025314","301"],["영지 순회",6,"보통","BBAAAABAACCDBEECCDEEEDDDEEFFDFEEFFFF","203514","201"],["영지 순회",6,"보통","BCCAAABCCADABCCDDABCCCDAEEFFDDEEFFDD","502413","001"],["영지 순회",6,"보통","BBCCAABBBCAABECCAABECCDAEEFFDFEEEFFF","502413","251"],["로웰 고객 출장",7,"쉬움","DDAAAABDCCCCBBDDCFBBBDDFFBEBGDFFFEFGDGFFFFGGGGFFF","4620531","351"],["로웰 고객 출장",7,"쉬움","AAAAABBCFEAABBCFEBBBDCFEDDDDFFEEGGGFFGGGGGFGGGGGG","2506314","041"],["로웰 고객 출장",7,"쉬움","BBBBAADBBAAADDBBCCFFDBBBFFFDEEEFFFGEGEFGGGEGGGGGG","4026135","231"],["로웰 고객 출장",7,"쉬움","AAABBBCDDAABBCDDBBBBCDEEEGGGFFFEFGGFFFFFFGFFFFFGG","2460315","041"],["로웰 고객 출장",7,"쉬움","CCCAAABCAAAABBCCCEAADCCEEEEDCCEEEEGFFEEGGGFFEEGGG","3516204","431"],["로웰 고객 출장",7,"쉬움","BBBBBAAEEBCCCDECCCCCDECCFFCDEFFFDDDEFFFFFDGGGFFDD","5246031","211"],["로웰 고객 출장",7,"보통","AAABBBBDADBCBCDADFCCCDDDFEEEDDFFEEEDDDFFEEDGGFFEE","0352641","621"],["로웰 고객 출장",7,"보통","AAABBBBACABBBBECABBDDEEBBBDDEEFBDDDEEFFGGGFFFGGGG","2415036","541"],["로웰 고객 출장",7,"보통","CAADDDBCAAADBBCCCEDDBCCEEDDFCCEEGDFEEEGGGFGGGGGFF","1504263","461"],["로웰 고객 출장",7,"보통","BBCCAAABBCCCAABCCCCADBECCCDDBEEEEDDFEEEGDDFFGGGGG","4136205","661"],["로웰 고객 출장",7,"보통","BBAAACCEBBBBCCEEFDDDCEFFDCCCEFFFFCGEEFFGCGEEFGGGG","4163025","161"],["로웰 고객 출장",7,"보통","BBBDDACBBDDCACBBBDCACEBDDCCCEDDFFGCEEEFFGCEEFFFGG","5142036","641"],["로웰 고객 출장",7,"보통","BBDDAAABDDDACABBDDDCCBEEDDDDEEGDFFFEGGFFFFGGGGGFF","5063142","061"],["로웰 고객 출장",7,"보통","AAAABBCAADBBCCADDBBBCFFDDDBCFFEEEECFFFEEECFFFEEGG","1364205","541"],["로웰 고객 출장",7,"보통","AAAAAABAAABBBBDDCCBEGDDCFFEGDDDFFEGDDFFFEGFFFFFGG","1420536","201"],["로웰 고객 출장",7,"보통","BBBAAACBBBBAACBBBAAACFBDDAACFDDDEEEFDFDGGEFFFDDGG","3162405","101"],["로웰 고객 출장",7,"어려움","CCAABBBCCAADBDCCEDDDDEEEDDDDEEFFDDDEFFFGGGEFGGGGG","2504136","211"],["로웰 고객 출장",7,"어려움","AAAAACCAABAABCEEBBBBCEEEEDBDGEEEDDDGGEDDFFGGGGGFF","0264153","361"],["로웰 고객 출장",7,"어려움","BBBBAAABBDBBAABBDDBCCDDDDEFCDDDEEFFDDGEEEFGGGGGFF","4150362","321"],["로웰 고객 출장",7,"어려움","AAABBBBCCAABDDCCEEDDFCCEEDDFCCGEDFFCCGEEEFCCGGFFF","0415362","201"],["로웰 고객 출장",7,"쉬움","CCBBBBACCDBBBBCDDDDEBFDDGDEEFFFGEEEFFGGEEEFGGGGGG","6402513","152"],["로웰 고객 출장",7,"쉬움","AAAAAAABAAAADDECACAADECCCDDDEEECDDFEEECDGFEEGGGGF","2035164","552"],["로웰 고객 출장",7,"쉬움","AAACCCCBAAACCCDDDDCCCDDFDEEEDDFFFEGDDDFGGGFFFFGGG","2041536","212"],["로웰 고객 출장",7,"쉬움","AAAAADDAACCDDBACCCCDDACCCEDDFCFEEDGFFFEEGGFFFEGGG","0625314","522"],["로웰 고객 출장",7,"쉬움","CCCAAAACCCAAABCCCEAADCCCEEDDFFFEEEDFFGGEGDFFGGGGD","4615302","152"],["로웰 고객 출장",7,"보통","AAAAAAEBBACAEEBBACCCEBDCCCEEDDDFEEGDDDFFGGDFFFFGG","2041536","562"],["로웰 고객 출장",7,"보통","CCCAAABDCCABBBDCCABBBDDDABBBDDGGFEEDDGFFEEGGGFFEE","4620531","052"],["로웰 고객 출장",7,"보통","AAAABDDAAABBDDACABBDDACAFFDGAEEFFFGEEFFFFGEEGGGGG","0315246","312"],["로웰 고객 출장",7,"보통","AACCBBDACCBBBDACCCCBDEECCDDDECCFFFDEEGGFFDGGGGGFF","1426053","462"],["로웰 고객 출장",7,"보통","BBBBAAABBBBBBACBBDAAACCBDDDACFFDDEEFFFGGEEFGGGGEE","5204613","352"],["로웰 고객 출장",7,"보통","BAAAACCBAACCCCBBBDCECDDDDDEEFDFFGGEFDFFGGEFFFFGGG","3041625","412"],["로웰 고객 출장",7,"보통","AAABBBCAADBBCCEADDBCCEEDDFFCEEDDFFCEGGDFFFEGGGFFF","2463051","502"],["로웰 고객 출장",7,"보통","AAAABBCAABBBBCEADBBCCEEDDDCCEEEEECCEEGFFFFEGGFFFF","2463051","032"],["로웰 고객 출장",7,"보통","CCAAABBCCBBBBBCCDDDBECFFDDDECFFFFFEGGFFEEEGGGGGGE","2504631","622"],["로웰 고객 출장",7,"보통","CCAABBBCCCBBBBCCGBBBDCCGEDDDGGGEEDDGGFFEEDGGFFFDD","3516420","432"],["로웰 고객 출장",7,"보통","BAAAAADBCCAAADBBCADDDFBEEGGDFFEEEGGFFEEEGGFFEEEGG","3026415","552"],["로웰 고객 출장",7,"어려움","AAAAACCBBBAACCBBBACCCBBDCCCCEDDDFCCEEDGFFFEEGGGFF","3152064","122"],["로웰 고객 출장",7,"어려움","AAABBBBAEACCBBEEECCCBEGECCDDGGECCDDGFFFFDDGFFFDDD","1536240","142"],["로웰 고객 출장",7,"어려움","AAABBBBDDACCBBDDCCEEEDGGCEEEGGGGFFEGFFFFFFGGFFFFF","2530641","142"],["로웰 고객 출장",7,"어려움","CCAABBBCCAABEBCFDAGEECFDDGGEFFFDGGEFFFFGGGFFFFGGG","2403615","242"],["로웰 고객 출장",7,"쉬움","BBBAAACBBBBCACBBBBCCCBBBBCCCBBBDDDDDDDDEDDDFEEEEE","3052641","","B"],["로웰 고객 출장",7,"쉬움","DDBBBABDDBDBBBFDDDCCCFDFDCCCFFFDEECFFFFFFCFFFFFCC","5261403","","F"],["로웰 고객 출장",7,"쉬움","BBAADDDBBAAADDBBACADDEEAADDFEEEFFFFEEEEEFFEEEEEEE","2035164","","E"],["로웰 고객 출장",7,"쉬움","BBBAAAABBBBAACDBBCAACDDBCCCCDDBCCCCFDECCCCFFFCCCC","5361420","","C"],["로웰 고객 출장",7,"쉬움","BBBCCCABBBBBCCBBBDCCCEBDDDCCEBBEDCCEEBEDFFEEEEEEF","6142053","","E"],["로웰 고객 출장",7,"쉬움","BBCCAAABBBCAAADDBCCAADEBECAADEEECCADEEECAAFFEEEEE","6240531","","C"],["로웰 고객 출장",7,"쉬움","BBBBAAABBBBBAABBBBBAABBBBCCAEEBDDCCEFFFFCCFFFFCCC","6415302","","B"],["로웰 고객 출장",7,"쉬움","BAAAAAABADDAACBEDDDCCBEDFDCCBEDFDFFEEFFFFFEFFFFFF","2506413","","A"],["로웰 고객 출장",7,"쉬움","CAABBDDCCCBBDDCCCCBDDFCFBBDDFFFFEDDFFFFEDDFFFFFFD","1306425","","F"],["로웰 고객 출장",7,"쉬움","BBBAAADBBBAADDBBBAADDBBCCADDFFFFDDDFEFDDDDEEFFDDD","5042613","","A"],["로웰 고객 출장",7,"쉬움","AAABCCCDDBBCCCDDDECEFDDDEEEFDDDDEEFDDDDFFFDDDFFFF","0241536","","D"],["로웰 고객 출장",7,"쉬움","BBBAAAABBBBCCABBBCCCCBBDCDCCBDDDDDDDDDDEEDDDFFEED","3064152","","D"],["로웰 고객 출장",7,"쉬움","BBAAAAABBBAAACBBCAAACDBCCCCCDEFFFCCEEFFFFCEFFFFFC","4260513","","C"],["로웰 고객 출장",7,"쉬움","AABBBBBAABBDBDACCBDBDCCEDDDDCCEEDDDFCEEEEEFCEEEEE","1526304","","E"],["로웰 고객 출장",7,"보통","AAAAAAABBACCCCBBBCCCCDDDCEECDDFFEEEFFFEEEEFFFFEEE","4206153","","A"],["로웰 고객 출장",7,"보통","BBBBAAABBBBAAABBBBCAABCCCCDDEECECDDFEEEEEDFFFFFED","5146302","","F"],["로웰 고객 출장",7,"보통","AACCCCCAAAACBBDDDDCBEDDDFFEEDFFFFEFDDFFFFFDFFFFFF","0642531","","F"],["로웰 고객 출장",7,"보통","BBBAAAABBBBBACBEBBAACDEEBFCCDEEEFCCDDEFFCCDFFFFCC","5260314","","D"],["로웰 고객 출장",7,"보통","BAAAAAABAACCEEBACCCEEBDDCFFEDDCCFFEDCCFFEEDFFFFFF","5203164","","A"],["로웰 고객 출장",7,"보통","AAAAABBAAAABBBCCCCDDBDCDDDEEDDDDDDEDFFFDEEDFFFFEE","0461352","","B"],["대기 명단",8,"쉬움","AAAAAABBDAAAAAABDAAACCBBDDCCCEEEDCCCCEGGFCGGGGGGFCCGGGGGFCGGGGGG","37415026","","C"],["대기 명단",8,"쉬움","AAAACCBBAAAACBBBAAACCBBDAAAFCDDDAAAFEDDDAAFFEGGDAAFFEEGDAFFFFGGD","05374261","","F"],["대기 명단",8,"쉬움","AAABBBCCADDBBCCCADDDDCEEADDDDDEEDDGGGDEEFDGGDDEEFDGDDDDEGGGGGGEE","13527064","","D"],["대기 명단",8,"쉬움","AACBBBBBAACBBBBBACCBBBBBAACCBBBBACCDDDBBAAEDDDBBEEEEFBBBFFFFFGGG","03175246","","B"],["대기 명단",8,"쉬움","CCCAABBBCCCCBBDBCCEEDDDDCEEEEFFDCEEFFFFFEEEEFFFFGEEEFFFFGEEEEFFF","35172604","","E"],["대기 명단",8,"쉬움","BBDDDAACBDDDDACCBBDDDDCCFFFDGECGFFDDGECGFFFDGGCGFGGGGGGGFFGGGGGG","60735241","","F"],["대기 명단",8,"보통","BBBBAACCDBDBBACCDDDDBAACDEEDDFFCDEEGGFCCEEEEGFFCEEEEGFFCEEEGGGGC","41706253","","C"],["대기 명단",8,"보통","CCBBBAAACCCBBBBBCCCCBBBBCCDDBBBBCCDDDDEBCCGDDEEECCGDDEFFCGGDFFFF","63042571","","B"],["대기 명단",8,"보통","CCAABBBBCCCCBBDDCBBBBDDDCCCEBDDDFFCEDDDDFEEEDDDDFEFFDDDDFFFFGGGD","25047136","","B"],["대기 명단",8,"보통","BBBBAAAABBBBCCCDEEBCCDDDEBBBCCDDEBBBCDDDEEEECFFFEEEECGGFGGGGGGFF","41360752","","G"],["대기 명단",8,"보통","BBBECCAADBEEECCCDBBEECCCDDDDEECCDDDDEEEGDDFFFFGGDDDDDFFGDFFFFFGG","61504273","","F"],["대기 명단",8,"보통","EEAAABBBEEEADCCBEEEEDCCCEEEDDCCCEEEDCCFFEEEDFFFFEEGDDFFFEGGGDFFF","27530461","","F"],["대기 명단",8,"보통","CBBBAAABCCCBBBBBCCCCCDBDECEEEDDDECEEEDDDEEEFEGGGEFFFEGGGFFFGGGGG","53617024","","B"],["대기 명단",8,"보통","BBBDACCCBBBDACCCBBBDDCCEBBBDDDEEBBEEDDDEBBEEEEEEEEEEEEFEEGGGEEFF","40537261","","E"],["대기 명단",8,"보통","DDBBAAACDDBBAACCDDDBBACEDDDBAACEDDDBBEEEDDFFGEEEFDFFGEEEFFFGGGGG","52641703","","A"],["대기 명단",8,"보통","AAAAAADDAAAAAADBCAAAEEDBCEEEEDDFCEGEEDFFCEGEEDFFCCGGGFFFCGGGGGGF","27053614","","C"],["대기 명단",8,"어려움","BBBBBAAFCCCBBDAFCCCEDDAFEEEEDDAFGEGEEFFFGGGGGGFGGGGGGGGGGGGGGGGG","53041627","","G"],["대기 명단",8,"어려움","AAAAABBBACCCCBBBAAACBBBBAAACBBFBDGEEEBFBDGEEEEFFDGEEEFFFDGGEFFFF","46130572","","A"],["대기 명단",8,"어려움","BBBAADDCBAAADDCCAAAADDCCAAADDDCEFAAGDEEEFFFGEEEEFFGGEEEEFGGGEEEE","40752613","","A"],["대기 명단",8,"어려움","AAAAAAAABBAAAAAABAAACCCCBACCCCDDBBFECCDDBBFEEEEDFFFGGDDDFFFFGGGD","20463715","","D"],["대기 명단",8,"쉬움","BBCCCCAABBCCCCAABBBCCCCADDEEFCCAHHEEFFCCHHEEFFCFHGGGGFFFHHHGGGGF","61503742","311011"],["대기 명단",8,"쉬움","DDAAAAABDDDAAABBGGDACCBBGDDDDCCBGEDDFFFBGEDFFFFBGGHHHFFBGHHBBBBB","47531602","701242"],["대기 명단",8,"쉬움","AAAABBBBAAADDBBBCAADDBEECADDDDEECGGDFFEEGGGDHFHEGHGHHHHHGHHHHHHH","16037524","571431"],["대기 명단",8,"보통","BBBBBBAAEEDBDCCCEEDDDCCCGEEDDDDCGEEEEFFFGFFFFFFFGGHHFFHFHHHHHHHH","73641502","731061"],["대기 명단",8,"보통","BBBAAAACBBBBBBACBBBBBBBCDDEEECCCDDEEGGGGFFEEEGGGHHHHGGGGHHHHHGGG","64703152","501661"],["대기 명단",8,"보통","CCBBAAAACCBBBAAACCCCBAADCCCFBDADECEFFDDDEEEFHHHDGGGFHHHDGGGHHHHD","64270315","271502"],["대기 명단",8,"보통","CAAAABBBCCCABBEBDCCCBBEEDDDDEEEEFFFDHEEEFFGGHHEEFGGGHEEEFGGGHHHH","47206135","201742"],["대기 명단",8,"보통","DAACBBBBDDACCBBBDDAACCCBDDEEEECBEEEEFFGGEEFFFFFGEEEEFGGGHHHHGGGG","17502463","061652"],["대기 명단",8,"보통","BBBBEAAADBBEECCADBBEECCADDDEECCAGGDEHHCAGGGEHFFAGHGGHFFFGHHHHHFF","72613504","111172"],["대기 명단",8,"보통","CAAAAAABCAAABBBBCEEEEDBBCCEEDDDBFFFEGDDDFFFHGGGDFFHHHGGGFHHGGGGG","47063152","711272"],["대기 명단",8,"보통","AAAACBBBAACACBDBAECCCCDDEECCCDDDEGGGDDFDEGGGFFFDHHHGHFFFHHHHHFFF","27460531","071462"],["대기 명단",8,"보통","BBBBBBAABBBBCCAABDDDCAAABDFFEEAGDDFFEEEGDFFHEGGGDFFHHHHGDHHHHHGG","60415273","641202"],["대기 명단",8,"보통","AAAABBBBDDCABBBBDCCCCBBEDDDCEEEEDDDCEEEEDDCCEFEFGGGHEFFFGGGHHFFF","36205714","341212"],["대기 명단",8,"보통","AAAABBBFACCBBBFFCCDBEFFFCDDBEEEFDDDDEEEFDGDDDEFFDGGDGGHHDGGGGHHH","13025746","441212"],["대기 명단",8,"어려움","BBBAACCCBBAACCCCBDDACCCFDDDAEECFDHGGEECFDHGEEECFHHGGEFFFHHGEEEFF","41625730","551021"],["대기 명단",8,"어려움","CCBBBBAACCDBBAAACCDDDEAECDDFDEEEGGFFFFEEGGGFFFHHGGGGGHHHGGGHHHHH","73026415","471222"],["대기 명단",8,"어려움","AAAAAAAABBBAAACCBBCCCCCCDDDDDECCGDDFFEEEGGFFFFEEGFFFFHHEGGGFFHHH","31427506","411462"],["대기 명단",8,"어려움","CAAAAABBCCAEAAABFCCEEDDDFFEEEDDDFFEEEGGDFFFHEGDDFFFHGGDGFFHHGGGG","37164052","321612"],["대기 명단",8,"어려움","CAAAAABBCADABBBBCCDDEBBBFFDEEBBBFFDDEEEEFFGGGEGHFFFGGGGHFFGGGGHH","37025146","071652"],["대기 명단",8,"어려움","BBAAAAAABBBBADDDBCCCDDDFCCECDDDFCGEEFFFFGGGEEFFHGGGEHHHHGGGGHHHH","53142607","531042"],["대기 명단",8,"쉬움","CCBBBBAACCBBBDDDCCCBBEEDCCCEEEDDCCCEEFFDCCCCEFFFGCGCEGGFGGGGGGFF","72063514","061","C"],["대기 명단",8,"쉬움","BAAAAAACBAAAAACCBDAAACCCBDDDAACCGDEDAFFCGEEDFFCCGEEEFCCCGGGEFFFF","60753142","751","A"],["대기 명단",8,"쉬움","BBAAAAADBCCCDDDDEECDDDDDEEEDDDFFEEEEEEFGEEEEEFFGEEEGEGFGEEEGGGGG","30251647","741","E"],["대기 명단",8,"쉬움","CCAAABBBCAACBBBBCCCCDDDBCCCDDDDDCEEGGDDDCCCGFDDFCGGGFFFFGGGGFFFF","46152703","411","C"],["대기 명단",8,"보통","AAAAAACCAABADCCCABBBDCCCBBBDDDCCEBEEDDDCEEEEEFFFGGGGGFFFGGGGFFFF","02753614","362","F"],["대기 명단",8,"보통","CCBBBAAACCCBDDDDCCCDDDEECCCCDEEECCFFDDEECFFFFFFEFFFGGGGEFFFFGGEE","63041725","522","C"],["대기 명단",8,"보통","AAAABBBBCABBBBBBCCCBBEBFCCDDEEEFDCDDDDEFDDDEEEEFGDGGGFFFGGGGGFFF","13602574","022","B"],["대기 명단",8,"보통","CCAAAABBCCAEABBBCCCEBBBBCCEEDBBBEEEEDDBBEFFDDGBBEFFGGGGGFFGGGGGG","36175024","732","B"],["대기 명단",8,"보통","BBBBBACEBBBBBACEBBBDDCCEBBBDDDEEBBFDDEEEFFFDDDEEFFFDGDDDFGGGGDDD","52647031","131","D"],["대기 명단",8,"보통","BBBBAAAABBBBAAAEDBBFCCCEDBBFCECEDBBFEEEEDFFFFFEEDDFFFFEEDDGGGGGE","72506413","552","D"],["대기 명단",8,"보통","AAAAAAAAAAAAAAABCAABABBBCCCBABDDEEEBBBBDGGEEFBBDGEEGFFBDGGGGFFFF","37064251","631","B"],["대기 명단",8,"보통","CCCAAAAACCCBBAAACCBBBAAGDCCBBEGGDFEEEEGGDFFEEEEGDFFFFEGGDFFFFEGG","53140627","142","B"],["대기 명단",8,"보통","ADDDBBBBAADDDBBBAADEDDCCAAEEDDDDEEEDDDDFEEEDDFFFEEEEDFFFGGGDDDFF","05741362","242","D"],["대기 명단",8,"보통","CBBBBAAACCBBBBBDCCBDDDDDCCBBEDDDCCBBEEDDFBBBGEDDFBBGGGGDFFBGGGGG","75164203","262","B"],["대기 명단",8,"보통","CCCCAAABCCCEEBBBECEEEDDDEEEEDDEDEEFEEEEGEEFEEEGGEFFFGGGGEEEFGGGG","46173025","741","E"],["대기 명단",8,"어려움","AAAAABBBAAACCBBBAAECCBBBAAECCCBBEEEEDDBBEEGGGDDBEEGGDDDFEGGGFFFF","25364071","132","B"],["대기 명단",8,"어려움","CAABBBBBCCABDDDBCCADDDBBCCEEDDDBCEEDDDBBCEEDFFFBGGEEGFFFGGGGGFFF","17046253","432","B"],["대기 명단",8,"어려움","BBBAAAACBBBBAAACBBBBCCCCBEBBDDDCEEEEGDDCEFFGGDDCEFFFGGDDEFFGGGGG","63740251","432","F"],["대기 명단",8,"어려움","AAAACCBBADAACCBBDDACCBBBDCCCCEBBDDCCEEEBFCCCEEEBFCFGGGEEFFFGGGEE","17403625","342","C"],["대기 명단",8,"어려움","AAAAADDBCCADDDBBCDDDDDDGCCDDFFFGEEDDDFFGEFFFFFFGEFFFFGGGEFFFFGGG","26031574","112","F"],["분기 보고회",9,"쉬움","CCCAABBBBCCCCCBFDDCCCCCCFDDCCCCCFFDDCCCCFFFDDECCCCCFDDEGGCHCFFDEEGCHHFDDEGGHHHHDD","351480726","","C"],["분기 보고회",9,"쉬움","CCCCBAAADCCCBBBBBDCCCCBEDDDCCCCCEEDFGGCCCEEFFGGGGEEFFFGGGHHHFHHGHHHHHHHHHHHHHHHHH","531724608","","C"],["분기 보고회",9,"쉬움","AAAAAAAAAEBBAABBAAEBBBBBBCAEBBBDDCCCEEBDDCCCCFFDDDCCCCGFFHHCCCCGHHHHHCCCGHHHHHCCC","857416203","","C"],["분기 보고회",9,"쉬움","BBBBBCCAADDBDCCCCEDDDDECEEEGDDEEEEEEGGDFFEFFEGGDFFFFFHGGFFHHHHHFFFHHHHHHFFFFHHHHH","725184063","","F"],["분기 보고회",9,"쉬움","CCAAABBBBCCCAADDDBCCCACCDDDCCCCCCDDDECCCCCDDDECCDDDDDDEECFDDDDDEFFFFGGHHFFFHHHHHH","281705364","","D"],["분기 보고회",9,"쉬움","GCCCCBBAAGCCCCBDDDGFFCCDDDDGGFFCEEDDGGFFCCEEEGFFFFCCEEGFFHCCCEEGGGHHCCCCGGHHHHHHC","753861402","","C"],["분기 보고회",9,"보통","BBCCCCAAABBCCEEEAACCCEEEEAACCEEFFEDDFFFEFFFFDFFFFFHFFDFFFHFHHFGFFFHFHHHGFHHHHHHHH","602731485","","F"],["분기 보고회",9,"보통","AAAAAAABBACACABBBBCCCCAEBBBDCCCAEEBBDCCCCEEEBDDCCCCEEBGDCCCCFEEGGCCFCFFFGGHHFFFFF","582074613","","C"],["분기 보고회",9,"보통","CCBBBBAAACCBDBBBBECDDDEEEEEDDDEEEEEEDFDEEEEEEFFDEEEEEEFGGGGGGEHFGGGGGHHHGGGGGGGHH","640251738","","E"],["분기 보고회",9,"보통","BAAAAAAACBBAAACCCCBDDDCCEEEBDDDCCCEEBDDDEEEEEFFDDGEEEEFFFGGGEEEHFFGFGEEEHHFFFGGGG","740638251","","A"],["분기 보고회",9,"보통","CBBBBBBAACBBBEDDDDCBBBEEDDDCCFFEEEDDFFFFEEEDHFFFFEEEHHFFFGGGEHHFFGGGGEHHFFGGGGHHH","813075246","","B"],["분기 보고회",9,"보통","AAAABBCCCAAABBBCCCAABBBCCDDABBFECDDDABBFEDDDDABFFEEDDDFFFEEEDGGFFFFEEHGGFHHHHHHGG","035742861","","H"],["분기 보고회",9,"보통","CCCBBBBAACCCDDDBBECCCCCDDBECCCFDDDEECFFFFDDEHCCFFFDDHHCCFFGDDHHCCFGGDHHHCCCGHHHHH","861472035","","C"],["분기 보고회",9,"보통","BBBBBAAAEBBCBBBAAECCCCBAAAECDDCAAAAEDDDDDAAAEDDFFFFHEEDDDFFFHHGDFFFFFFHGFFFFFFHHG","502417386","","A"],["분기 보고회",9,"보통","DDDCCAAAADDDDCBBBFDDDDCBFFFEDEECBBFFEEEEHBFFFEEEHHFFFFEGHHHFFFFGGHHHFFFFHHHHHHFFF","864152703","","B"],["분기 보고회",9,"보통","AAAAAAAABAAAAAAABBAAAAAAABBEEEEAACBBEFDDCCCBBEFDCCCBBBEFFGCCCBBEHFGGCBBBHHFFGGGBB","758630241","","A"],["분기 보고회",9,"어려움","CCCAAABBBCCDDABBBECDDAABEEECDDDABEEECCDDHEEEECFFHHGGGECFFHHGGGGCFHHGGGGGCFHHHGGGG","570318264","","C"],["분기 보고회",9,"어려움","AAAAAABBBCAABBBBEECFFDDDBEECFFFDDEEEFFFDDEEEHFFFDDEHHHFFFDDHHHHGGDDHHHHHGDDHHHHHH","360572418","","D"],["분기 보고회",9,"어려움","CCCCCAAAACCCBBBBEEDCCFFFEEEDCFFFEEEEDFFFFGGEGFFGGGGGGGFGGGHHGHHFGGGHHHHHGGGGHHHHH","842071635","","G"],["분기 보고회",9,"어려움","BBAAAAAAABBAEACCCABEEEECCCCBEEEECCCCDDEEEECCCDEEEECCFFDGEEEFCCFDGGEHFFFFGGGHHFFFF","680713524","","A"],["분기 보고회",9,"쉬움","AAAABBBDDAAABBBDDDCCAAAEDDDCAAEEEFFDCEEEEFFFICEEHEFFIIGHEHHFFFIGHEHHHIIIGHHHIIIII","241836057","151671"],["분기 보고회",9,"보통","CCAAAAAABCCADDAABBECCDDABBBEEEDDABBFEEHIGGFFFEHHIGGFFFHHHIIGGFFHIIIIIGGGIIIIGGGGG","572418603","441572"],["분기 보고회",9,"보통","CCBBBBAAACCCBBBBAACCCCCBEAADDCHHEEAADFCHEEEGADFFHEEGGADFFHEGGGGHHHHIIIGGHHHHIIIIG","642051837","052212"],["분기 보고회",9,"보통","AAACCCCBBAAACCCCBBAACCCBBBBAAEDDDDDDAGEEEDDFFAGGEDDDDFGGIEHHHHFGGIIHHHFFGIIIHHHFF","273648051","551132"],["분기 보고회",9,"보통","DBBBBCCAADBBBBCCCEDDDDCCCCEDGDFCCCEEGGGFCFCHEGGGFFFFHEGGGIFHHHEGGGIFIHHEGGIIIIHHE","735084162","731142"],["분기 보고회",9,"보통","AAABBBDCCAEABBBDDCAEABDDDCCAEEEFFDDCHGGEEFDDCHGGGEFFFCHGGGGFFIIHGGGGFIIIGGGGFFIII","148635207","462522"],["분기 보고회",9,"보통","AAABBBCCCAAAABBBCCDDAABBEECDBBBBBEEEDDDFFFEEEDGDFFFIEEGGGFFIIIIGHHHHHIIIGHHHIIIII","268074135","372842"],["분기 보고회",9,"보통","CCAAAAABBCCCAAABBBCCDDADDBBCCEDDDDBBEEEDFFFBFEEEEFFFFFIEHEGGGFFIHHHGGGGGIIIHHHHHH","680427531","722072"],["분기 보고회",9,"보통","AABBBBBBIABBBBDBBIACCCDDDDICCEEDDDGICEEEFFGGICEEHFFGIIEEHHFFGGIEHHHHFGIIEHHHHFGII","031625748","141102"],["분기 보고회",9,"보통","CCCBBAAAACCCBBBBBFCCGBBDBFFCCGBBDDDFHGGGEDDDFHGGEEDDFFHGGGGDDDFHGIIIDDDFHGGIIDDDF","851647203","801462"],["분기 보고회",9,"보통","BBBBBBAAABBBBBBBBABBBDDDBCCEEFFFDDDCEEGGFFFFCEEGGGFFFCGGGHHHHCCIIIHHHCCCIHHHHHHCC","738615240","372642"],["분기 보고회",9,"보통","AAAACCBBBAACCCCBDBAAACCBBDDFFFDDDDDDFFFDDEEEEHFFFEEGGGHFHIEEGGGHHHIIIIIGHHHHIIIIG","283751604","602552"],["분기 보고회",9,"보통","CBBBBBAAACCBBDAAAECCDDDAAAECCCDDDDEECCFFFFDEECIFFHFDGEIIHHHHGGEIIIHHHEEEIIIIHHEEE","620485731","452212"],["분기 보고회",9,"어려움","BBAAAAEEECBBDDAEEECCDDDAEEECCDDAAEEECCDFFFFFECHFFFFGGGHHIFIGGGGHHIIIGIGGHHIIIIIII","520384716","101661"],["분기 보고회",9,"어려움","DDAAAAABBDAAAACBBBDDDDCCCBBGDDDCFEEEGGGFFFEEEIGGGFHHEEIGGHHHHEEIIIHHHHHHIIIHHHHHH","586274130","622372"],["분기 보고회",9,"어려움","BBAADDDCCBBBAADDCCBBAAADCCEBBAGDDDCEBFFGGHHCEFFFGGHHEEFFGGHHHIIFFGHHHIIIFFGHIIIII","206481357","411112"],["분기 보고회",9,"어려움","BBAAAAAAABBBDDDACCBDDDDDCCCBBDFDCCGGEBDFFFCGGEEDFHHHGGEEEHHHHGIEEIIIHHHIEEIIIIIII","416203758","251312"],["분기 보고회",9,"어려움","BBBBAAAAFBBDBAAAAFBBDAAACCFDDDDCCCCFDDEDFFFFFIDEGFFHFFIIEGHHHFFIIIGIHHHFIIIIIHHHH","516028374","271001"],["분기 보고회",9,"어려움","AAAAAACCCABBBACCDDBBBECCDDDBBBECDDFFGGBEEFDFFGGIIEFFFHGGIIEFHFHGGIIEIHHHGGIIIIHHH","024637185","232672"],["분기 보고회",9,"어려움","AAAACBBBBAAACCCCBBAAFFCCCBBAFFEEDDDBAFFFEDDDDAFFGEEDDDFFGGGGHHHFFGGIIHHHFIIIIHHHH","085741362","601282"],["분기 보고회",9,"쉬움","BBBBDAAAACCCBDDDDDCCCDDDDDDCCCEDDDGFCCEEGGDGFCCCEGGDGFCCEEEGGGHCEEEGGGGHEEEEEHHHH","530428617","142","E"],["분기 보고회",9,"쉬움","BBBBBBBAACBCCCDDDDCCCCCCCDDCCCEEEHHDCFCCEEEHHCFCCGEEHHCFFGGGEEHCFGGGGGHHCGGGGGHHH","713805246","501","C"],["분기 보고회",9,"보통","AAAAAABBBCCCAAFFEBGGCDDDFEEGGGDDDFFEGGDDFFFEEGGGGGFFFEGHHHHHHHEHHHHHHHHEHHHHHHHHH","382475061","141","H"],["분기 보고회",9,"보통","AABBBBBBEAAABDDDDECAABBDDDECCAFDDDDECCAFDEEEECCFFFEEEECCFCFHEEGCCFCFHHGGCCCCFHHGG","130574862","102","C"],["분기 보고회",9,"보통","CBBBAAAAACCCBBADAACCBBDDDAACCDDDDDDAFFFFDFADAEFFFFFAAAEFFHFFGAAEFHHHFGAAHHHHHGGGA","741580263","722","A"],["분기 보고회",9,"보통","DAAAAAAABDDDDACABBDDDDACCBBDDFFECCCBGGFFEECBBGGFFFEEEBGGGGGEHEHGGGGGEHEHGGGGGEHHH","685142037","072","G"],["분기 보고회",9,"보통","CCCCCCAABDDDCCCCABDDDCCCAAFHDDCCAAAFHDDCEEEFFHHDCCEEFFHGGGGFFFFHHHGGFFFFHHHGGGGGF","683147250","351","F"],["분기 보고회",9,"보통","AAAAAAABBAAAAAABBBAAAAAABCCAEEDDDBCCAEEEDDDCCEEDDDDDCCEEFDDDDGCEHFFFGGGCEHHHHGGGG","468350271","152","D"],["분기 보고회",9,"보통","BBAAAAAACEBBABAACCEEBBBBCCCEBBBBDCCDEEBEEDDDDFEEEEEDDDFHHEGGDGDFHGGGGGGDFHHGGGGGG","748513062","182","E"],["분기 보고회",9,"보통","CAAAACCCBCCCAAACCBCCCCCCCCBCCCCCECCBCCCDCEEEEFFDDDEEEEFDDDDEEGEFFHHHHHGGFFFHHGGGG","285136074","672","C"],["분기 보고회",9,"보통","EEBBBAAAAEEDBBBBCCEEDDDCCCGEEEDGGGGGEEEEGGGGGFFFFGGGHHFHGGGHHHHFHHHHHHHHHHHHHHHHH","857302416","622","H"],["분기 보고회",9,"보통","EEBBBBBAAEEDDDBBBCEEDDDDDDCEEDDDDDDFEEEGDFFFFHEHGDGFFFHHHGDGFFFHHHGGGGGGHHHGGGGGG","758206314","421","G"],["분기 보고회",9,"어려움","CCAAABBBBCCCAAAABEFCDDDDDDEFFDGGDHEEFFFGGHHEEFFFFGGHEHFFFGGGHHHFFFGGGHHHFFFFGGGGG","271580364","511","G"],["분기 보고회",9,"어려움","DDABBBBBBDAABBBBBBDACCBBBFFDDCEEBFFFDCCEEEEFFDDCEEEGFFCCCEGGGFFHHCEGGGFFHHCEGGFFF","273504861","551","B"],["분기 보고회",9,"어려움","BAAABBCCCBBBBBDCCCBBBBDDCCCEBBEDDDDCEEEEDDFFFEEEGGGFFHEGEGGFFHHGGGGGFHHHGGHHHHHHH","203851647","012","B"],["분기 보고회",9,"어려움","CCCAAABBBDDCCDAEEBDDCCDDEEBDDCCDDDEBDDDDDFFEEDDDDDFFEEDDDHFFGGGDDDHFHGGGDHHHHHGGG","382475061","452","D"],["분기 보고회",9,"어려움","AAACCBBBEAAACCBEEEDADCCCCCEDADDCCCEEDDDFCCEEEGFFFFCEEEGGGFFFFEEGGFFFHFFEGGGGHHHHE","253048617","552","C"],["분기 보고회",9,"어려움","BBBCCAAAABBBCAADAABBBCCCDAABECCDCDDDEEEEDDDDDFFFEGGGGGFFHHHGGGGFFFFHHHHGHHHHHGGGG","604753182","722","D"],["분기 보고회",9,"어려움","BBAAAAACCBBBBAECCCBBBBAEECCBDBDAEECCDDDDEEFCCDDDEEEFFFDDDGGFFFHDHGGGGHHHHHHHHHHHH","208146375","762","H"],["분기 보고회",9,"어려움","BBBBBCCCACBBBBCCCACBBBCCCCACCCCCCCCECCDCCCCCEDCDDDCEEEDDDDGFFEEGDDGGFFHHGGGGGHHHH","814027536","221","C"]];
 // 오늘의 순회표: 요일(월~일)마다 묶음 하나. 칸 수, 등급, 댁, 답, 수레, 큰 댁
@@ -987,7 +998,7 @@ var MEMOS = {
  ]
 };
 var CHAPTER_SIZE = 20, SET_VERSION = 242;
-var BUILD = '12월 11일 11:36';
+var BUILD = '12월 11일 16:10';
 
 var $ = function (id) { return document.getElementById(id); };
 var boardEl = $('board'), bubbleEl = $('bubble');
@@ -1341,16 +1352,17 @@ function renderHome() {
   $('resume').textContent = save.cleared.length === 0 ? '순회표 짜기' : rp >= 0 ? (rp + 1) + '장 순회 길 잡기' : n < 0 ? (infOpen() ? '무한 순회 · ' + ((save.inf.n || 0) + 1) + '판째' : '다시 둘러보기') : (n + 1) + '번 순회표 이어서 짜기';
   // 오늘의 순회표 단추와 어제의 1등
   var dn = dayNum(), z = dailyZ(dn), od = dailyOpen(), mine = save.daily[dayKey(dn)];
+  $('openSpecial').disabled = !od; $('specialSub').textContent = od ? '매주 규칙이 바뀌어요' : '1장을 마치면 열립니다';
   $('openDaily').disabled = !od; $('openDaily').classList.toggle('done', !!mine);
   $('dailySub').textContent = !od ? '1장을 마치면 열립니다' : mine ? '완료 · ' + clock(mine.t) + ' · 순위' : WEEK[(dn + 3) % 7] + ' · ' + z[1] + '×' + z[1] + ' · ' + z[2];
   champShow(dailyBoard);
   if (lbOn && Date.now() - dailyAt > 5 * 60000) { dailyAt = Date.now(); dailyPush().then(champShow); }
 }
 function champShow(d) {
-  var c = d && d.champ;
-  $('champ').hidden = !c;
-  if (c) $('champ').innerHTML = '어제의 순회표 1등 · <b></b> · ' + clock(c.t);
-  if (c) $('champ').querySelector('b').textContent = c.name;
+  var c = d && d.champ, w = d && d.wchamp, el = $('champ');
+  el.hidden = !c && !w; el.innerHTML = '';
+  if (c) { var p = document.createElement('span'); p.innerHTML = '어제의 순회표 1등 · <b></b> · ' + clock(c.t); p.querySelector('b').textContent = c.name; el.appendChild(p); }
+  if (w) { var q = document.createElement('span'); q.innerHTML = '이번 주 특별 순회 1등 · <b></b> · ' + clock(w.t); q.querySelector('b').textContent = w.name; if (c) el.appendChild(document.createElement('br')); el.appendChild(q); }
 }
 function renderChapters() {
   $('chapCount').textContent = households(); $('chapBells').textContent = bellsAll();
@@ -2970,70 +2982,66 @@ $('moveYes').addEventListener('click', function () {
 });
 // ───── 은방울 순위표 ─────
 // 이름을 정한 사람만 은방울 수와 푼 판 수를 올린다. 서버는 구글 시트에 붙인 작은 스크립트다 (기기 번호·이름·은방울·푼 판·때)
-var LB_URL = 'https://script.google.com/macros/s/AKfycbwkR0cBMjrAJm-XEITQAZsnVTfn_9w0bPTUFeEomDs87qg1e7y3u1qcZ8xdjcD1tBX0xA/exec';
-if (TEST) { var lbm = /[?&]lb=([^&]+)/.exec(location.search); if (lbm) LB_URL = decodeURIComponent(lbm[1]); }
-// 서버가 말썽이면 LB_LIVE를 false로 돌려 시험 주소(?test=1)에서만 보이게 할 수 있다
-var LB_LIVE = true, lbOn = LB_LIVE || TEST;
-var lbBusy = false, lbBoard = null;
-function lbId() {
-  if (!save.lbId) { var a = 'abcdefghijklmnopqrstuvwxyz0123456789', t = ''; for (var i = 0; i < 20; i++) t += a.charAt(Math.floor(Math.random() * a.length)); save.lbId = t; store(); }
-  return save.lbId;
-}
+// ── 순위표 (Firebase) ──
+// 오늘의 순회표(그날 첫 기록), 특별 주간 순회(1~2단계 합·완주 합), 이번 달 은방울(그달에 새로 모은 은방울). 전체 누적 순위는 없앴고 내 누적 기록만 보여 준다
+var LB_LIVE = true, lbOn = (LB_LIVE || TEST) && !!window.FB;
+var lbBusy = false, lbTab = 'month', lbData = { day: null, week: null, month: null }, weekPart = 'full';
 function lbCleanName(v) { return String(v || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/^[=+\-@\s]+/, '').trim().slice(0, 12); }
-function lbAsk(method, body) {
-  var opt = method === 'POST' ? { method: 'POST', body: JSON.stringify(body) } : {};
-  var url = method === 'POST' ? LB_URL : LB_URL + (LB_URL.indexOf('?') < 0 ? '?' : '&') + 'id=' + encodeURIComponent(save.lbId || '') + '&t=' + Date.now();
-  return fetch(url, opt).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (d) { if (!d || !d.ok) throw new Error('refused'); return d; });
+function monthBells() {
+  var ym = FB.monthKey();
+  if (!save.mon || save.mon.k !== ym) { save.mon = { k: ym, base: bellsAll() }; store(); }
+  return Math.max(0, bellsAll() - save.mon.base);
 }
-// 판이나 순회 길을 마칠 때마다 조용히 올린다. 달라진 게 없으면 안 올리고, 안 닿으면 다음 기회에 다시 올린다
+// 판이나 순회 길을 마칠 때마다 이번 달 은방울을 조용히 올린다. 한 번에 60개까지만 오를 수 있어서 모자라면 몇 번에 나눠 올린다
 function lbPush(force) {
   if (!lbOn || !save.lbName || lbBusy || !window.fetch) return Promise.resolve(null);
-  var sig = save.lbName + '|' + bellsAll() + '|' + solvedAll();
+  var mb = monthBells(), ym = FB.monthKey(), sig = save.lbName + '|' + ym + '|' + mb;
   if (!force && save.lbSent === sig) return Promise.resolve(null);
   lbBusy = true;
-  return lbAsk('POST', { id: lbId(), name: save.lbName, bells: bellsAll(), cleared: solvedAll() })
-    .then(function (d) { lbBusy = false; save.lbSent = sig; store(); lbBoard = d; return d; }, function () { lbBusy = false; return null; });
-}
-function lbRender(d, note) {
-  var list = $('rankList'), h = '';
-  if (d) {
-    lbBoard = d;
-    (d.top || []).forEach(function (r) {
-      var li = document.createElement('li'), b = document.createElement('b'), sp = document.createElement('span'), em = document.createElement('em'), sm = document.createElement('small');
-      li.className = (r.mine ? 'mine ' : '') + (r.rank <= 3 ? 'top' : ''); b.className = 'num'; b.textContent = r.rank; sp.textContent = r.name;
-      em.className = 'num'; em.textContent = r.bells; sm.textContent = r.cleared + '판'; em.appendChild(sm);
-      li.appendChild(b); li.appendChild(sp); li.appendChild(em); h += li.outerHTML;
+  var path = function (uid) { return 'months/' + ym + '/entries/' + uid; }, tries = 0;
+  function step(uid) {
+    return FB.get(path(uid)).then(function (d) {
+      var had = d ? d.bells || 0 : 0, to = Math.min(mb, had + 60);
+      if (d && had >= mb && d.nick === save.lbName) return true;
+      return FB.put(path(uid), { nick: save.lbName, bells: Math.max(to, had) }).then(function (ok) { if (ok && to < mb && ++tries < 8) return step(uid); return ok; });
     });
-    list.innerHTML = h || '<li class="empty">아직 아무도 올리지 않았습니다. 첫 줄을 차지해 보세요.</li>';
-    $('rankMe').textContent = d.me ? '내 순위 ' + d.me.rank + '위 · 은방울 ' + d.me.bells + '개 (모두 ' + d.total + '명)' : '지금 내 은방울 ' + bellsAll() + '개 · 올린 사람 ' + d.total + '명';
-  } else if (!lbBoard) { list.innerHTML = ''; $('rankMe').textContent = '지금 내 은방울 ' + bellsAll() + '개'; }
-  $('rankMsg').className = 'movemsg'; $('rankMsg').textContent = note || '';
-  $('rankNameBox').hidden = !!save.lbName; $('rankRename').hidden = !save.lbName;
+  }
+  return FB.auth().then(step).then(function (ok) { lbBusy = false; if (ok) { save.lbSent = sig; store(); } return ok; }, function () { lbBusy = false; return null; });
 }
+function rankRows(list, val) {
+  return list.map(function (r) {
+    var li = document.createElement('li'), b = document.createElement('b'), sp = document.createElement('span'), em = document.createElement('em');
+    li.className = (r.mine ? 'mine ' : '') + (r.rank <= 3 ? 'top' : ''); b.className = 'num'; b.textContent = r.rank; sp.textContent = r.name; em.className = 'num'; em.textContent = val(r);
+    li.appendChild(b); li.appendChild(sp); li.appendChild(em); return li.outerHTML;
+  }).join('');
+}
+function ranked(a, uid) { return a.map(function (x, i) { return { rank: i + 1, name: x.nick, t: x.time, bells: x.bells, mine: x.id === uid }; }); }
 // 오늘의 순회표: 처음 푼 기록을 한 번만 올린다. 못 올렸으면 다음에 처음 화면을 열 때 다시
 function dailyPush() {
-  if (!lbOn || !save.lbName || !window.fetch) return Promise.resolve(null);
-  var todo = Object.keys(save.daily || {}).filter(function (k) { return !save.dailySent[k] && !save.daily[k].u && k >= dayKey(dayNum() - 1); });
-  if (!todo.length) return dailyGet();
+  if (!lbOn || !window.fetch) return Promise.resolve(null);
+  if (!save.dailyFb) save.dailyFb = {};
+  var todo = save.lbName ? Object.keys(save.daily || {}).filter(function (k) { return !save.dailyFb[k] && !save.daily[k].u && k >= dayKey(dayNum() - 1); }) : [];
   return Promise.all(todo.map(function (k) {
-    return lbAsk('POST', { kind: 'daily', id: lbId(), name: save.lbName, day: k, t: save.daily[k].t, b: save.daily[k].b })
-      .then(function (d) { save.dailySent[k] = 1; store(); return d; }, function () { return null; });
-  })).then(function (a) { var today = dayKey(dayNum()); for (var j = 0; j < todo.length; j++) if (todo[j] === today && a[j]) return a[j]; return dailyGet(); });
+    return FB.auth().then(function (uid) { return FB.put('daily/' + k + '/entries/' + uid, { nick: save.lbName, time: Math.max(3, Math.round(save.daily[k].t)), bells: Math.min(3, Math.max(1, save.daily[k].b || 1)) }, null, true); })
+      .then(function () { save.dailyFb[k] = 1; store(); }, function () {});
+  })).then(dailyGet);
 }
 var dailyBoard = null, dailyAt = 0;
 function dailyGet() {
   if (!lbOn || !window.fetch) return Promise.resolve(null);
-  var url = LB_URL + (LB_URL.indexOf('?') < 0 ? '?' : '&') + 'daily=' + dayKey(dayNum()) + '&id=' + encodeURIComponent(save.lbId || '') + '&t=' + Date.now();
-  return fetch(url).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (d) { if (!d || !d.ok || !d.day) throw new Error('no'); dailyBoard = d; dailyAt = Date.now(); return d; }, function () { return null; });
+  var dn = dayNum(), uid = FB.uid();
+  return Promise.all([
+    FB.top('daily/' + dayKey(dn), 'time', false, 100),
+    FB.top('daily/' + dayKey(dn - 1), 'time', false, 1).catch(function () { return []; }),
+    FB.weekBoard(FB.weekAbs()).catch(function () { return null; })
+  ]).then(function (a) {
+    var top = ranked(a[0], uid), me = top.filter(function (r) { return r.mine; })[0] || null, y = a[1][0], wk = a[2];
+    var d = { day: dayKey(dn), top: top, me: me, total: top.length, champ: y ? { name: y.nick, t: y.time } : null, wchamp: wk && wk.full.top[0] ? wk.full.top[0] : null };
+    dailyBoard = d; lbData.day = d; if (wk) lbData.week = wk; dailyAt = Date.now(); return d;
+  }, function () { return null; });
 }
 function dailyRender(d, note) {
-  var h = '';
-  if (d) (d.top || []).forEach(function (r) {
-    var li = document.createElement('li'), b = document.createElement('b'), sp = document.createElement('span'), em = document.createElement('em');
-    li.className = (r.mine ? 'mine ' : '') + (r.rank <= 3 ? 'top' : ''); b.className = 'num'; b.textContent = r.rank; sp.textContent = r.name; em.className = 'num'; em.textContent = clock(r.t);
-    li.appendChild(b); li.appendChild(sp); li.appendChild(em); h += li.outerHTML;
-  });
-  $('dailyList').innerHTML = d ? (h || '<li class="empty">오늘은 아직 아무도 풀지 않았습니다.</li>') : '';
+  $('dailyList').innerHTML = d ? (rankRows(d.top || [], function (r) { return clock(r.t); }) || '<li class="empty">오늘은 아직 아무도 풀지 않았습니다.</li>') : '';
   var mine = save.daily[dayKey(dayNum())];
   $('dailyMe').textContent = (d && d.me ? '오늘 ' + d.me.rank + '위 · ' + clock(d.me.t) + ' (모두 ' + d.total + '명)' : mine ? '내 기록 ' + clock(mine.t) + (mine.u ? ' (막시밀리안 도움 · 순위 제외)' : '') : '아직 오늘 판을 풀지 않았습니다');
   $('dailyMsg').textContent = note || '';
@@ -3042,25 +3050,60 @@ function dailyRankOpen() {
   $('dailyTitle').textContent = '오늘의 순회표 · ' + dayLabel(dayNum());
   dailyRender(dailyBoard, '순위를 불러오는 중입니다…');
   $('dailyVeil').classList.add('on');
-  dailyPush().then(function (d) { dailyRender(d, d ? (save.lbName ? '' : '순위에 오르려면 「은방울 순위」에서 이름을 정해 주세요.') : '지금은 순위표에 닿지 않습니다.'); });
+  dailyPush().then(function (d) { dailyRender(d, d ? (save.lbName ? '' : '순위에 오르려면 「순위표」에서 이름을 정해 주세요.') : '지금은 순위표에 닿지 않습니다.'); });
+}
+// 순위표: 오늘 · 이번 주 · 이번 달
+function lbRender(note) {
+  var h = '', me = '', head = '', d;
+  document.querySelectorAll('#rankTabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === lbTab); });
+  $('weekParts').hidden = lbTab !== 'week';
+  document.querySelectorAll('#weekParts button').forEach(function (b) { b.classList.toggle('on', b.dataset.part === weekPart); });
+  if (lbTab === 'day') {
+    d = lbData.day; var mine = save.daily[dayKey(dayNum())];
+    if (d) h = rankRows(d.top, function (r) { return clock(r.t); }) || '<li class="empty">오늘은 아직 아무도 풀지 않았습니다.</li>';
+    me = d && d.me ? '오늘 ' + d.me.rank + '위 · ' + clock(d.me.t) + ' (모두 ' + d.total + '명)' : mine ? '내 기록 ' + clock(mine.t) : '오늘의 순회표 · ' + dayLabel(dayNum());
+  } else if (lbTab === 'week') {
+    d = lbData.week && lbData.week[weekPart];
+    if (d) h = rankRows(d.top, function (r) { return clock(r.t); }) || '<li class="empty">이번 주엔 아직 아무도 ' + (weekPart === 'full' ? '3~6단계를 다 깨지 않았습니다.' : '1~2단계를 다 깨지 않았습니다.') + '</li>';
+    me = (weekPart === 'full' ? '3~6단계 첫 통과 시간 합' : '1~2단계 첫 통과 시간 합') + (d && d.me ? ' · 내 순위 ' + d.me.rank + '위 ' + clock(d.me.t) + ' (모두 ' + d.total + '명)' : '');
+  } else {
+    d = lbData.month;
+    if (d) { h = rankRows(d.top, function (r) { return r.bells; }) || '<li class="empty">이번 달엔 아직 아무도 올리지 않았습니다. 첫 줄을 차지해 보세요.</li>'; if (d.top[0]) head = '이달의 지점장 · ' + d.top[0].name; }
+    me = '이번 달 내 은방울 ' + monthBells() + '개' + (d && d.me ? ' · ' + d.me.rank + '위' : '') + ' · 지금까지 은방울 ' + bellsAll() + '개, ' + solvedAll() + '판';
+  }
+  $('rankHead').hidden = !head; $('rankHead').textContent = head;
+  $('rankList').innerHTML = h; $('rankMe').textContent = me;
+  $('rankMsg').className = 'movemsg'; $('rankMsg').textContent = note || '';
+  $('rankNameBox').hidden = !!save.lbName; $('rankRename').hidden = !save.lbName;
+}
+function lbLoad() {
+  if (!lbOn || !window.fetch) return Promise.resolve(false);
+  var uid0;
+  return FB.auth().then(function (uid) { uid0 = uid; return Promise.all([lbPush(true), dailyPush()]); }).then(function () {
+    return Promise.all([
+      FB.top('months/' + FB.monthKey(), 'bells', true, 100).then(function (a) { var top = ranked(a, uid0); lbData.month = { top: top, me: top.filter(function (r) { return r.mine; })[0] || null }; }),
+      FB.weekBoard(FB.weekAbs()).then(function (w) { lbData.week = w; })
+    ]);
+  }).then(function () { return true; }, function () { return false; });
 }
 function lbOpen() {
   $('rankName').value = save.lbName || '';
-  lbRender(lbBoard, '순위표를 불러오는 중입니다…');
+  lbRender('순위표를 불러오는 중입니다…');
   $('rankVeil').classList.add('on');
-  var fail = function () { lbRender(null, '지금은 순위표에 닿지 않습니다. 인터넷을 확인하고 다시 열어 주세요.'); };
-  if (!window.fetch) { fail(); return; }
-  (save.lbName ? lbPush(true).then(function (d) { return d || lbAsk('GET'); }) : lbAsk('GET')).then(function (d) { lbRender(d, ''); }, fail);
+  lbLoad().then(function (ok) { lbRender(ok ? '' : '지금은 순위표에 닿지 않습니다. 인터넷을 확인하고 다시 열어 주세요.'); });
 }
+document.querySelectorAll('#rankTabs button').forEach(function (b) { b.addEventListener('click', function () { lbTab = b.dataset.tab; lbRender($('rankMsg').textContent); }); });
+document.querySelectorAll('#weekParts button').forEach(function (b) { b.addEventListener('click', function () { weekPart = b.dataset.part; lbRender($('rankMsg').textContent); }); });
 $('openRank').hidden = !lbOn;
 $('openRank').addEventListener('click', lbOpen);
 $('openDaily').addEventListener('click', startDaily);
+$('openSpecial').addEventListener('click', function () { location.href = 'hell.html' + (TEST ? location.search : ''); });
 $('rankSave').addEventListener('click', function () {
   var name = lbCleanName($('rankName').value);
   if (!name) { $('rankMsg').textContent = '이름을 한 글자 이상 적어 주세요.'; return; }
   save.lbName = name; save.lbSent = ''; store();
-  lbRender(lbBoard, '올리는 중입니다…');
-  lbPush(true).then(function (d) { if (d) lbRender(d, ''); else lbRender(null, '이름은 정했지만 지금은 올리지 못했습니다. 다음에 판을 풀 때 다시 올립니다.'); dailyPush(); });
+  lbRender('올리는 중입니다…');
+  lbLoad().then(function (ok) { lbRender(ok ? '' : '이름은 정했지만 지금은 올리지 못했습니다. 다음에 판을 풀 때 다시 올립니다.'); });
 });
 $('rankName').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('rankSave').click(); });
 $('rankRename').addEventListener('click', function () { $('rankNameBox').hidden = false; $('rankRename').hidden = true; $('rankName').focus(); });
