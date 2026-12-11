@@ -121,8 +121,11 @@ table.ord td:first-child { color: #7a4a15; white-space: nowrap; }
 <body>
 <main>
   <section id="list">
+    <div id="weekHead" role="button" tabindex="0" style="cursor:pointer">
     <h1>특별 주간 순회</h1>
     <p class="sub" id="sub">이번 주 일정을 불러오는 중이에요…</p>
+    <p class="sub" style="margin-top:-10px;font-size:.82em;opacity:.8">눌러서 이번 주 규칙 보기 ›</p>
+    </div>
     <div class="chips" id="chips"></div>
     <div class="stages" id="stages"></div>
     <div class="wrank" id="wrank" hidden></div>
@@ -247,7 +250,7 @@ function descOf(i) { var rs = stageRules(i); return rs.length === 1 ? RULES[rs[0
 function card(h, body) { return '<div class="card"><h3>' + h + '</h3>' + body + '</div>'; }
 function showRules(then) {
   var A = RULES[WEEK.a], B = RULES[WEEK.b];
-  $('rulesSheet').innerHTML = '<h2>특별 주간 순회 · ' + WEEK.title + '</h2><p>이번 주엔 <b>' + wa(A.name) + '</b> <b>' + ga(B.name) + '</b> 나와요. 1단계는 ' + A.name + '만, 2단계는 ' + B.name + '만, 3단계부터는 둘 다 나와요. 앞 단계를 깨야 다음 단계가 열려요.</p>' +
+  $('rulesSheet').innerHTML = '<h2>특별 주간 순회 · ' + WEEK.title + '</h2><p class="muted" style="text-align:left">' + WEEK.rules + '</p><p>이번 주엔 <b>' + wa(A.name) + '</b> <b>' + ga(B.name) + '</b> 나와요. 1단계는 ' + A.name + '만, 2단계는 ' + B.name + '만, 3단계부터는 둘 다 나와요. 앞 단계를 깨야 다음 단계가 열려요.</p>' +
     card('기본은 그대로', '<p>가로줄·세로줄·댁마다 관리원 <b>한 명씩</b>(두 명 순회 판은 두 명씩), 관리원끼리는 대각선으로도 붙으면 안 돼요.</p>') +
     card(A.name, A.card()) + card(B.name, B.card()) +
     card('이번 주 순서', '<table class="ord">' + STAGES.map(function (S, i) { return '<tr><td>' + (i + 1) + ' ' + NAMES[i] + '</td><td>' + descOf(i) + ' · ' + S.n + '×' + S.n + '</td></tr>'; }).join('') + '</table>') +
@@ -261,7 +264,7 @@ function daysLeft() { var end = EPOCH + (WABS + 1) * 7 * 864e5, d = Math.ceil((e
 // ── 단계 목록 ──
 function renderList() {
   var dl = daysLeft();
-  $('sub').textContent = '이번 주: ' + WEEK.title + (dl >= 1 && dl <= 7 ? ' · ' + (dl === 1 ? '오늘 자정까지' : dl + '일 남음') : '');
+  $('sub').textContent = '이번 주: ' + WEEK.title + ' (' + WEEK.rules + ')' + (dl >= 1 && dl <= 7 ? ' · ' + (dl === 1 ? '오늘 자정까지' : dl + '일 남음') : '');
   $('chips').innerHTML = [WEEK.a, WEEK.b].map(function (k) { return '<button class="chip" data-r="' + k + '">' + RULES[k].name + '</button>'; }).join('') + '<button class="chip" data-r="tools">힌트 없음</button>';
   $('stages').innerHTML = STAGES.map(function (S, i) {
     var open = i === 0 || cur.cleared[i - 1], best = cur.best[i];
@@ -271,6 +274,7 @@ function renderList() {
 $('stages').addEventListener('click', function (e) { var b = e.target.closest('.st'); if (b && !b.disabled) start(Number(b.dataset.i)); });
 $('chips').addEventListener('click', function (e) { if (e.target.closest('.chip')) showRules(); });
 $('rulesBtn').onclick = function () { if (WEEK) showRules(); };
+$('weekHead').onclick = function () { if (WEEK) showRules(); };
 
 // ── 판 ──
 var S = null, st = null, notes = null, memoOn = false, lastTap = null, hist = [], fut = [], t0 = 0, acc = 0, timer = null, done = false, si = 0;
@@ -535,7 +539,7 @@ function showRank() {
 // ── 이번 주 불러오기 ──
 function boot(w) {
   var wk = WABS + ':' + (w.v || ''); cur = save.w[wk] = save.w[wk] || { best: {}, cleared: {}, seen: 0 };
-  WEEK = w; WEEK.title = wa(RULES[w.a].name) + ' ' + RULES[w.b].name;
+  WEEK = w; WEEK.rules = RULES[w.a].name + ' + ' + RULES[w.b].name; WEEK.title = w.name || (wa(RULES[w.a].name) + ' ' + RULES[w.b].name);
   STAGES = w.stages;
   renderList(); showRank();
   if (!cur.seen) showRules();
