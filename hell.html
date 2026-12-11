@@ -105,7 +105,7 @@ table.ord td:first-child { color: #7a4a15; white-space: nowrap; }
 <main>
   <section id="list">
     <h1>특별 주간 순회</h1>
-    <p class="sub">시험판 · 이번 주: 이정표와 빈집</p>
+    <p class="sub" id="sub">이번 주 일정을 불러오는 중이에요…</p>
     <div class="chips" id="chips"></div>
     <div class="stages" id="stages"></div>
     <button class="ghost" id="rulesBtn">이번 주 규칙 다시 보기</button>
@@ -132,41 +132,48 @@ table.ord td:first-child { color: #7a4a15; white-space: nowrap; }
 <div class="veil" id="doneVeil"><div class="sheet" id="doneSheet"></div></div>
 <script>
 'use strict';
-var STAGES = /*STAGES*/[{"n":9,"q":1,"torus":false,"sep":false,"reg":[[3,3,3,2,7,7,0,0,0],[3,3,2,2,2,7,7,0,0],[3,8,2,8,8,7,0,0,0],[8,8,8,8,7,7,7,0,5],[8,8,8,6,6,7,5,5,5],[8,8,8,6,6,6,5,5,5],[4,4,4,4,6,6,6,5,1],[4,4,4,4,4,4,1,1,1],[4,4,4,4,4,1,1,1,1]],"sol":[[0],[2],[6],[1],[5],[3],[7],[4],[8]],"clues":[{"r":2,"c":0,"t":"h"},{"r":1,"c":4,"t":"h"},{"r":4,"c":1,"t":"h"},{"r":5,"c":1,"t":"h"},{"r":6,"c":4,"t":"h"},{"r":2,"c":8,"t":"h"},{"r":3,"c":4,"t":"h"},{"r":1,"c":8,"t":"h"}],"colors":["#f9e79d","#c0e5bb","#a6ddfb","#dfc9fa","#ffc5bc","#ffd1a7","#a3e9e2","#c0d3ff","#dcdcdc","#e6d3a8","#cfe8a0"],"name":"사전 답사","desc":"빈집만","line":"빗금 친 빈집엔 아무도 못 서요. 한 번 누르면 X, 빠르게 한 번 더 누르거나 길게 누르면 관리원이 서요.","after":"빈집은 익히셨어요. 다음은 이정표예요."},{"n":9,"q":1,"torus":false,"sep":false,"reg":[[1,1,1,1,1,3,3,3,0],[4,1,1,1,1,1,3,3,0],[4,4,1,7,7,7,3,0,0],[4,4,7,7,7,7,3,0,0],[4,4,6,6,6,7,7,0,0],[6,6,6,6,6,5,5,5,0],[2,6,6,8,6,5,5,5,5],[2,2,6,8,8,8,5,5,5],[2,2,8,8,8,8,5,5,5]],"sol":[[4],[6],[8],[1],[5],[7],[2],[0],[3]],"clues":[{"r":3,"c":7,"t":"a","v":"d"},{"r":3,"c":3,"t":"a","v":"l"},{"r":6,"c":7,"t":"a","v":"l"},{"r":6,"c":0,"t":"a","v":"d"},{"r":2,"c":6,"t":"a","v":"r"},{"r":6,"c":4,"t":"a","v":"u"},{"r":0,"c":6,"t":"a","v":"d"}],"colors":["#f9e79d","#c0e5bb","#a6ddfb","#dfc9fa","#ffc5bc","#ffd1a7","#a3e9e2","#c0d3ff","#dcdcdc","#e6d3a8","#cfe8a0"],"name":"길 익히기","desc":"이정표만","line":"화살표 방향으로 쭉 가면 관리원이 적어도 한 명 있어요. 이정표 칸엔 못 서요.","after":"이제 둘 다 나와요."},{"n":9,"q":1,"torus":false,"sep":false,"reg":[[3,3,3,3,5,5,5,5,6],[3,3,3,3,5,6,6,6,6],[3,3,3,7,5,5,6,6,6],[4,7,7,7,7,5,1,6,6],[4,4,7,0,1,1,1,6,2],[4,4,0,0,1,1,1,1,2],[4,4,0,0,0,1,1,2,2],[4,8,8,0,1,1,2,2,2],[8,8,8,8,8,8,2,2,2]],"sol":[[5],[2],[8],[4],[6],[3],[0],[7],[1]],"clues":[{"r":2,"c":7,"t":"h"},{"r":8,"c":2,"t":"a","v":"l"},{"r":3,"c":5,"t":"a","v":"u"},{"r":5,"c":0,"t":"a","v":"d"},{"r":8,"c":0,"t":"h"},{"r":5,"c":2,"t":"h"},{"r":2,"c":2,"t":"a","v":"r"}],"colors":["#f9e79d","#c0e5bb","#a6ddfb","#dfc9fa","#ffc5bc","#ffd1a7","#a3e9e2","#c0d3ff","#dcdcdc","#e6d3a8","#cfe8a0"],"name":"첫 순회","desc":"이정표 + 빈집","line":"빈집은 이정표 길을 막지 않아요. 빈집 너머까지 봐야 해요.","after":"판이 한 칸 커져요."},{"n":10,"q":1,"torus":false,"sep":false,"reg":[[3,3,3,3,0,0,0,5,5,5],[3,3,3,3,0,4,0,1,5,5],[3,3,3,3,4,4,0,1,5,5],[9,9,3,4,4,0,0,1,1,5],[9,9,3,4,2,2,2,2,1,1],[9,9,3,4,4,4,2,2,1,1],[9,9,9,7,4,4,2,2,1,1],[9,9,9,7,7,7,8,2,2,1],[9,7,7,7,7,7,8,2,2,2],[6,6,6,6,6,7,8,8,8,8]],"sol":[[5],[9],[2],[8],[3],[7],[1],[4],[6],[0]],"clues":[{"r":6,"c":2,"t":"a","v":"l"},{"r":7,"c":5,"t":"a","v":"l"},{"r":3,"c":3,"t":"h"},{"r":3,"c":4,"t":"h"},{"r":2,"c":1,"t":"a","v":"r"},{"r":6,"c":0,"t":"a","v":"r"},{"r":2,"c":4,"t":"a","v":"d"}],"colors":["#f9e79d","#c0e5bb","#a6ddfb","#dfc9fa","#ffc5bc","#ffd1a7","#a3e9e2","#c0d3ff","#dcdcdc","#e6d3a8","#cfe8a0"],"name":"겹치는 일정","desc":"이정표 + 빈집","line":"이번 판은 제가 도와드릴 게 없어요. 다녀오세요, 지점장님.","after":"다음 판도 다녀오세요."},{"n":10,"q":1,"torus":false,"sep":false,"reg":[[5,5,5,0,0,0,9,9,9,9],[5,5,5,5,5,0,0,0,0,9],[8,5,5,5,5,0,0,9,9,9],[8,8,8,8,8,0,0,1,9,1],[8,8,8,6,8,8,2,1,1,1],[8,3,6,6,6,6,2,2,1,1],[3,3,3,6,6,6,2,1,1,1],[3,3,7,7,7,7,2,2,2,1],[3,3,3,4,7,7,7,2,2,1],[4,4,4,4,7,7,7,7,7,1]],"sol":[[8],[2],[6],[3],[9],[7],[4],[0],[5],[1]],"clues":[{"r":6,"c":5,"t":"h"},{"r":3,"c":2,"t":"h"},{"r":2,"c":7,"t":"a","v":"l"},{"r":5,"c":4,"t":"a","v":"d"},{"r":7,"c":1,"t":"a","v":"d"},{"r":8,"c":6,"t":"a","v":"u"},{"r":3,"c":9,"t":"h"},{"r":6,"c":2,"t":"a","v":"r"}],"colors":["#f9e79d","#c0e5bb","#a6ddfb","#dfc9fa","#ffc5bc","#ffd1a7","#a3e9e2","#c0d3ff","#dcdcdc","#e6d3a8","#cfe8a0"],"name":"빽빽한 장부","desc":"이정표 + 빈집","line":"이번 판은 제가 도와드릴 게 없어요. 다녀오세요, 지점장님.","after":"마지막이에요. 백작가에서 부르셨어요."},{"n":11,"q":1,"torus":false,"sep":false,"reg":[[4,4,4,4,4,6,10,10,10,10,10],[3,4,4,3,4,6,10,10,6,6,10],[3,3,4,3,4,6,6,6,6,6,10],[3,3,3,3,3,6,2,6,6,6,6],[3,7,3,3,2,6,2,6,6,6,6],[7,7,3,2,2,2,2,0,6,6,6],[7,7,2,2,8,8,0,0,0,0,0],[9,7,2,8,8,8,5,5,5,0,5],[9,7,7,8,8,8,5,1,5,5,5],[9,9,9,8,8,8,1,1,5,5,5],[9,9,9,9,1,1,1,5,5,5,5]],"sol":[[3],[10],[8],[2],[4],[0],[9],[7],[5],[1],[6]],"clues":[{"r":9,"c":2,"t":"a","v":"u"},{"r":2,"c":10,"t":"h"},{"r":10,"c":3,"t":"h"},{"r":7,"c":0,"t":"a","v":"u"},{"r":8,"c":2,"t":"h"},{"r":7,"c":5,"t":"h"},{"r":2,"c":3,"t":"h"},{"r":1,"c":7,"t":"h"},{"r":6,"c":6,"t":"a","v":"d"}],"colors":["#f9e79d","#c0e5bb","#a6ddfb","#dfc9fa","#ffc5bc","#ffd1a7","#a3e9e2","#c0d3ff","#dcdcdc","#e6d3a8","#cfe8a0"],"name":"백작가의 호출","desc":"이정표 + 빈집","line":"이번 판은 제가 도와드릴 게 없어요. 다녀오세요, 지점장님.","after":"다음 판도 다녀오세요."}];
-var WEEK = { name: '이정표와 빈집', intro: '이번 주 영지엔 빈집이 섞여 있고, 갈림길마다 이정표가 서 있어요. 1단계는 빈집만, 2단계는 이정표만, 3단계부터는 둘 다 나와요. 앞 단계를 깨야 다음 단계가 열려요.', rules: ['base1', 'hole', 'arrow', 'order', 'tools'], chips: [['빈집', 'hole'], ['이정표', 'arrow'], ['힌트 없음', 'tools']] };
-var KEY = 'eunbangul-hell-v4';
-var save = { best: {}, cleared: {}, seen: 0 };
-try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) save = Object.assign(save, o); } catch (e) {}
-function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
-function $(id) { return document.getElementById(id); }
+// ── 특별 주간 순회: 주마다 규칙 둘(A·B)을 묶는다. 1단계 A만, 2단계 B만, 3~6단계 둘 다 ──
+var WEEKS = 13;
+var EPOCH = Date.UTC(2026, 11, 6, 15); // 2026-12-07(월) 00:00 한국 시간 = 1주차
+var NAMES = ['사전 답사', '길 익히기', '첫 순회', '겹치는 일정', '빽빽한 장부', '백작가의 호출'];
+var KEY = 'eunbangul-special-v1';
 var COLORS = ['#f9e79d', '#c0e5bb', '#a6ddfb', '#dfc9fa', '#ffc5bc', '#ffd1a7', '#a3e9e2', '#c0d3ff', '#dcdcdc', '#e6d3a8', '#cfe8a0'];
+function $(id) { return document.getElementById(id); }
 function clock(s) { var m = Math.floor(s / 60); return m + ':' + String(s % 60).padStart(2, '0'); }
 function clockKo(s) { var m = Math.floor(s / 60); return (m ? m + '분 ' : '') + (s % 60) + '초'; }
+function weekAbs() { var m = /[?&]week=(\d+)/.exec(location.search); if (m) return Number(m[1]) - 1; return Math.floor((Date.now() - EPOCH) / (7 * 864e5)); }
+var WABS = weekAbs(), WIDX = ((WABS % WEEKS) + WEEKS) % WEEKS;
+var save = { w: {} };
+try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.w) save = o; } catch (e) {}
+var cur = save.w[WABS] = save.w[WABS] || { best: {}, cleared: {}, seen: 0 };
+// 시험판(1주차) 기록 옮겨 오기
+if (WABS === 0 && !cur.moved) { try { var old = JSON.parse(localStorage.getItem('eunbangul-hell-v4') || 'null'); if (old) { cur.best = old.best || {}; cur.cleared = old.cleared || {}; cur.seen = old.seen || 0; } } catch (e) {} cur.moved = 1; }
+function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
 
-// ── 규칙 카드 ──
+// ── 규칙 카드 그림 ──
 var svgId = 0;
-function cellsSvg(n, marks) {
+function cellsSvg(n, marks, cols) {
   var s = 30, w = n * s, hid = 'hp' + (++svgId), out = '<svg viewBox="-14 -14 ' + (w + 28) + ' ' + (w + 28) + '" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="' + hid + '" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#cbbfae"/><line x1="0" y1="0" x2="0" y2="6" stroke="#8d7f6c" stroke-width="2.4"/></pattern></defs>';
-  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) out += '<rect x="' + (c * s + 1) + '" y="' + (r * s + 1) + '" width="' + (s - 2) + '" height="' + (s - 2) + '" rx="5" fill="#efe6d4" stroke="#c9b9a3"/>';
+  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) out += '<rect x="' + (c * s + 1) + '" y="' + (r * s + 1) + '" width="' + (s - 2) + '" height="' + (s - 2) + '" rx="5" fill="' + (cols ? cols(r, c) : '#efe6d4') + '" stroke="#c9b9a3"/>';
   marks.forEach(function (m) {
-    var x = m[1] * s + s / 2, y = m[0] * s + s / 2;
-    if (m[2] === 'p') out += '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#2b3566"/><circle cx="' + x + '" cy="' + (y - 3) + '" r="4" fill="#f4d9c4"/>';
-    else if (m[2] === 'x') out += '<path d="M' + (x - 7) + ' ' + (y - 7) + 'l14 14M' + (x + 7) + ' ' + (y - 7) + 'l-14 14" stroke="#c2412a" stroke-width="3" stroke-linecap="round"/>';
-    else if (m[2] === 'w') out += '<rect x="' + (m[1] * s + 1) + '" y="' + (m[0] * s + 1) + '" width="' + (s - 2) + '" height="' + (s - 2) + '" rx="5" fill="#ffd2c2" stroke="#c2412a" stroke-width="2"/><path d="M' + (x - 7) + ' ' + (y - 7) + 'l14 14M' + (x + 7) + ' ' + (y - 7) + 'l-14 14" stroke="#c2412a" stroke-width="3" stroke-linecap="round"/>';
-    else if (m[2] === 'h') out += '<rect x="' + (m[1] * s + 1) + '" y="' + (m[0] * s + 1) + '" width="' + (s - 2) + '" height="' + (s - 2) + '" rx="5" fill="url(#' + hid + ')" stroke="#8d7f6c"/>';
-    else if (m[2] === 'a') out += '<rect x="' + (m[1] * s + 1) + '" y="' + (m[0] * s + 1) + '" width="' + (s - 2) + '" height="' + (s - 2) + '" rx="5" fill="#e8c98f" stroke="#9a6a2a" stroke-width="1.5"/><g transform="translate(' + x + ' ' + y + ') rotate(' + ({ r: 0, d: 90, l: 180, u: 270 })[m[3]] + ')"><path d="M-8 0H6M1 -6L7 0L1 6" stroke="#5a3510" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>';
-    else if (m[2] === 'g') out += '<rect x="' + (m[1] * s + 1) + '" y="' + (m[0] * s + 1) + '" width="' + (s - 2) + '" height="' + (s - 2) + '" rx="5" fill="none" stroke="#3a8a3a" stroke-width="2.5" stroke-dasharray="4 3"/>';
-    else if (m[2] === 'r') out += '<rect x="' + (m[1] * s + 1) + '" y="' + (m[0] * s + 1) + '" width="' + (s - 2) + '" height="' + (s - 2) + '" rx="5" fill="#ffd2c2" stroke="#c2412a" stroke-width="2.5"/><circle cx="' + x + '" cy="' + y + '" r="9" fill="#2b3566"/><circle cx="' + x + '" cy="' + (y - 3) + '" r="4" fill="#f4d9c4"/>';
+    var x = m[1] * s + s / 2, y = m[0] * s + s / 2, X = m[1] * s + 1, Y = m[0] * s + 1, box = function (f, st, sw) { return '<rect x="' + X + '" y="' + Y + '" width="' + (s - 2) + '" height="' + (s - 2) + '" rx="5" fill="' + f + '" stroke="' + st + '" stroke-width="' + (sw || 1) + '"/>'; };
+    var person = '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#2b3566"/><circle cx="' + x + '" cy="' + (y - 3) + '" r="4" fill="#f4d9c4"/>';
+    var cross = '<path d="M' + (x - 7) + ' ' + (y - 7) + 'l14 14M' + (x + 7) + ' ' + (y - 7) + 'l-14 14" stroke="#c2412a" stroke-width="3" stroke-linecap="round"/>';
+    if (m[2] === 'p') out += person;
+    else if (m[2] === 'x') out += cross;
+    else if (m[2] === 'w') out += box('#ffd2c2', '#c2412a', 2) + cross;
+    else if (m[2] === 'r') out += box('#ffd2c2', '#c2412a', 2.5) + person;
+    else if (m[2] === 'h') out += box('url(#' + hid + ')', '#8d7f6c');
+    else if (m[2] === 'a') out += box('#e8c98f', '#9a6a2a', 1.5) + '<g transform="translate(' + x + ' ' + y + ') rotate(' + ({ r: 0, d: 90, l: 180, u: 270 })[m[3]] + ')"><path d="M-8 0H6M1 -6L7 0L1 6" stroke="#5a3510" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    else if (m[2] === 'n') out += box('#e8c98f', '#9a6a2a', 1.5) + '<text x="' + x + '" y="' + (y + 6) + '" text-anchor="middle" font-size="17" font-weight="700" fill="#5a3510">' + m[3] + '</text>';
+    else if (m[2] === 'g') out += box('none', '#3a8a3a', 2.5).replace('/>', ' stroke-dasharray="4 3"/>');
   });
-  return out;
+  return out + '</svg>';
 }
 function sepSvg() {
   var s = 26, out = '<svg viewBox="-6 -6 ' + (s * 9 + 12) + ' ' + (s * 4 + 12) + '" xmlns="http://www.w3.org/2000/svg" style="max-width:300px;width:90%">';
   function board(ox, marks) {
-    for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) {
-      var g = r < 2 ? '#cfe3f5' : '#f1e3b8';
-      out += '<rect x="' + (ox + c * s + 1) + '" y="' + (r * s + 1) + '" width="' + (s - 2) + '" height="' + (s - 2) + '" rx="4" fill="' + g + '" stroke="#c9b9a3"/>';
-    }
+    for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) out += '<rect x="' + (ox + c * s + 1) + '" y="' + (r * s + 1) + '" width="' + (s - 2) + '" height="' + (s - 2) + '" rx="4" fill="' + (r < 2 ? '#cfe3f5' : '#f1e3b8') + '" stroke="#c9b9a3"/>';
     marks.forEach(function (m) { var x = ox + m[1] * s + s / 2, y = m[0] * s + s / 2;
       if (m[2]) out += '<rect x="' + (ox + m[1] * s + 1) + '" y="' + (m[0] * s + 1) + '" width="' + (s - 2) + '" height="' + (s - 2) + '" rx="4" fill="none" stroke="#c2412a" stroke-width="2.5"/>';
       out += '<circle cx="' + x + '" cy="' + y + '" r="8" fill="#2b3566"/><circle cx="' + x + '" cy="' + (y - 3) + '" r="3.5" fill="#f4d9c4"/>'; });
@@ -174,42 +181,62 @@ function sepSvg() {
   board(0, [[0, 0, 1], [0, 2, 1]]); board(s * 5, [[0, 0], [1, 2]]);
   return out + '</svg>';
 }
-function cardHtml(k) {
-  if (k === 'base1') return '<div class="card"><h3>기본은 그대로</h3><p>가로줄·세로줄·댁마다 관리원 <b>한 명씩</b>, 관리원끼리는 대각선으로도 붙으면 안 돼요.</p></div>';
-  if (k === 'hole') return '<div class="card"><h3>빈집</h3><p>빗금 친 칸은 <b>아무도 살지 않는 빈집</b>이에요. 여기엔 관리원이 설 수 없어요.</p>' +
-    cellsSvg(5, [[1, 1, 'h'], [1, 3, 'h'], [3, 2, 'h'], [1, 4, 'p']]) + '</svg><p class="muted">빈집(빗금)엔 못 서요. 그 줄의 관리원은 다른 칸에 서야 해요.</p></div>';
-  if (k === 'arrow') return '<div class="card"><h3>이정표</h3><p>화살표 칸은 <b>이정표</b>예요. 화살표 방향으로 쭉 가다 보면 <b>관리원이 적어도 한 명</b> 있다는 뜻이에요.</p><p>이정표 칸에도 관리원은 못 서요. 빈집은 길을 막지 않아요. 빈집 너머에 있어도 돼요.</p>' +
-    cellsSvg(5, [[2, 0, 'a', 'r'], [2, 2, 'h'], [2, 4, 'p'], [2, 1, 'g'], [2, 3, 'g']]) + '</svg><p class="muted">→ 이정표 오른쪽 어딘가에 관리원이 있어요. 빈집 너머라도 괜찮아요.</p></div>';
-  if (k === 'order') return '<div class="card"><h3>이번 주 순서</h3><table class="ord">' + STAGES.map(function (S, i) { return '<tr><td>' + (i + 1) + ' ' + S.name + '</td><td>' + S.desc + ' · ' + S.n + '×' + S.n + '</td></tr>'; }).join('') + '</table></div>';
-  if (k === 'tools') return '<div class="card"><h3>특별 순회에선</h3><p>X와 메모는 본 게임처럼 다 쓸 수 있어요. 한 번 누르면 X, X를 빠르게 한 번 더 누르거나 길게 누르면 관리원이 서요.</p><p>대신 <b>힌트, 막시밀리안, 막혔다는 알림이 없어요.</b> 규칙에 바로 걸리는 자리만 빨갛게 표시돼요.</p></div>';
-  if (k === 'two') return '<div class="card"><h3>두 명 순회 (2단계부터)</h3><p>가로줄마다, 세로줄마다, 댁마다 관리원이 <b>딱 두 명씩</b> 갑니다. 관리원끼리 붙으면 안 되는 건 그대로예요.</p><p>그리고 <b>한 댁에 가는 두 사람은 같은 가로줄·세로줄에 설 수 없어요.</b> 그래서 한 줄의 두 사람은 언제나 서로 다른 댁 사람이에요.</p>' +
-    cellsSvg(6, [[1, 0, 'p'], [1, 3, 'p'], [1, 1, 'x'], [1, 2, 'x'], [1, 4, 'x'], [1, 5, 'x'], [0, 0, 'x'], [0, 1, 'x'], [2, 0, 'x'], [2, 1, 'x'], [0, 2, 'x'], [0, 3, 'x'], [0, 4, 'x'], [2, 2, 'x'], [2, 3, 'x'], [2, 4, 'x']]) + '</svg><p class="muted">두 명이 서면 그 줄은 꽉 찼어요. 남은 칸(X)엔 못 서고, 두 사람 둘레 칸에도 못 서요.</p>' +
-    cellsSvg(4, [[1, 1, 'r'], [2, 2, 'r']]) + '</svg><p class="muted">대각선으로 닿아도 붙은 거예요. 이렇게 서면 빨갛게 떠요.</p>' +
-    sepSvg() + '<p class="muted">같은 색 댁의 두 사람이 한 줄에 서면 안 돼요. 왼쪽은 안 되고, 오른쪽은 돼요.</p></div>';
-  if (k === 'torus') return '<div class="card"><h3>이번 주: 둥근 영지</h3><p>판의 <b>왼쪽 끝과 오른쪽 끝, 맨 위와 맨 아래가 서로 붙어 있는 걸로</b> 칩니다.</p><p>그래서 맨 왼쪽 칸에 관리원이 서면, <b>같은 높이의 맨 오른쪽 칸과 그 바로 위·아래 칸</b>에도 못 서요. 위아래도 똑같아요.</p>' +
-    cellsSvg(5, [[2, 0, 'p'], [1, 0, 'x'], [3, 0, 'x'], [1, 1, 'x'], [2, 1, 'x'], [3, 1, 'x'], [1, 4, 'w'], [2, 4, 'w'], [3, 4, 'w']]) +
-    '</svg><p class="muted">빨간 세 칸이 "반대편 끝이라 붙은" 칸이에요.</p><p>판 테두리 색이 표시예요. <b>노란 테두리(위·아래)끼리, 파란 테두리(왼쪽·오른쪽)끼리</b> 이어져 있어요. 1단계에선 못 서는 칸을 어둡게 칠해 드려요.</p></div>';
-  if (k === 'hell') return '<div class="card"><h3>지옥의 규칙</h3><p>X와 메모는 본 게임처럼 다 쓸 수 있어요. 한 번 누르면 X, X를 빠르게 한 번 더 누르거나 길게 누르면 관리원이 서요.</p><p>대신 <b>힌트, 막시밀리안, 막혔다는 알림이 없습니다.</b> 규칙에 바로 걸리는 자리(붙음·한 줄에 너무 많음)만 빨갛게 표시돼요.</p></div>';
-  return '';
-}
+// 규칙마다: 이름, 목록 칩, 카드, 1·2단계 리나 안내
+var RULES = {
+  torus: { name: '둥근 영지', line: '이번 주엔 영지 끝과 끝이 이어져 있어요. 같은 색 테두리끼리 붙은 걸로 쳐요.',
+    card: function () { return '<p>판의 <b>왼쪽 끝과 오른쪽 끝, 맨 위와 맨 아래가 서로 붙어 있는 걸로</b> 쳐요. 맨 왼쪽 칸에 관리원이 서면 <b>같은 높이의 맨 오른쪽 칸과 그 바로 위·아래 칸</b>에도 못 서요.</p>' +
+      cellsSvg(5, [[2, 0, 'p'], [1, 0, 'x'], [3, 0, 'x'], [1, 1, 'x'], [2, 1, 'x'], [3, 1, 'x'], [1, 4, 'w'], [2, 4, 'w'], [3, 4, 'w']]) +
+      '<p class="muted">빨간 세 칸이 "반대편 끝이라 붙은" 칸이에요. 판 테두리 색이 표시예요. 노란 테두리(위·아래)끼리, 파란 테두리(왼쪽·오른쪽)끼리 이어져 있어요.</p>'; } },
+  two: { name: '두 명 순회', line: '줄마다, 댁마다 두 명씩 가요. 한 댁의 두 사람은 같은 줄에 못 서요.',
+    card: function () { return '<p>가로줄마다, 세로줄마다, 댁마다 관리원이 <b>딱 두 명씩</b> 가요. 붙으면 안 되는 건 그대로예요.</p><p>그리고 <b>한 댁에 가는 두 사람은 같은 가로줄·세로줄에 설 수 없어요.</b></p>' +
+      sepSvg() + '<p class="muted">같은 색 댁의 두 사람이 한 줄에 서면 안 돼요. 왼쪽은 안 되고, 오른쪽은 돼요.</p>'; } },
+  hole: { name: '빈집', line: '빗금 친 빈집엔 아무도 못 서요.',
+    card: function () { return '<p>빗금 친 칸은 <b>아무도 살지 않는 빈집</b>이에요. 여기엔 관리원이 설 수 없어요.</p>' +
+      cellsSvg(5, [[1, 1, 'h'], [1, 3, 'h'], [3, 2, 'h'], [1, 4, 'p']]) + '<p class="muted">빈집(빗금)엔 못 서요. 그 줄의 관리원은 다른 칸에 서야 해요.</p>'; } },
+  arrow: { name: '이정표', line: '화살표 방향으로 쭉 가면 관리원이 적어도 한 명 있어요. 이정표 칸엔 못 서요.',
+    card: function () { return '<p>화살표 칸은 <b>이정표</b>예요. 화살표 방향으로 판 끝까지 쭉 가다 보면 <b>관리원이 적어도 한 명</b> 있어요. 이정표 칸에도 관리원은 못 서요. 빈집이나 다른 단서 칸은 길을 막지 않아요.</p>' +
+      cellsSvg(5, [[2, 0, 'a', 'r'], [2, 2, 'h'], [2, 4, 'p'], [2, 1, 'g'], [2, 3, 'g']]) + '<p class="muted">→ 이정표 오른쪽 어딘가에 관리원이 있어요. 빈집 너머라도 괜찮아요.</p>'; } },
+  count: { name: '소문난 집', line: '숫자 칸은 둘레 여덟 칸에 선 관리원 수예요. 숫자 칸엔 못 서요.',
+    card: function () { return '<p>숫자가 적힌 칸은 <b>소문난 집</b>이에요. 숫자는 <b>둘레 여덟 칸(대각선 포함)에 선 관리원 수</b>예요. 숫자 칸에도 관리원은 못 서요.</p>' +
+      cellsSvg(5, [[2, 2, 'n', 2], [1, 1, 'p'], [3, 3, 'p'], [1, 2, 'g'], [1, 3, 'g'], [2, 1, 'g'], [2, 3, 'g'], [3, 1, 'g'], [3, 2, 'g']]) + '<p class="muted">2: 둘레 여덟 칸 중 딱 두 칸에 관리원이 있어요. 둥근 영지 주간엔 반대편 끝 칸도 둘레예요.</p>'; } },
+  diag: { name: '대각선 순회', line: '대각선 줄에도 한 명만 설 수 있어요. 비스듬한 줄도 다 봐야 해요.',
+    card: function () { return '<p>가로·세로뿐 아니라 <b>대각선 줄(↘, ↙ 둘 다)에도 관리원이 한 명까지만</b> 설 수 있어요. 두 명 순회 주간엔 두 명까지예요.</p>' +
+      cellsSvg(5, [[0, 0, 'r'], [3, 3, 'r'], [1, 1, 'g'], [2, 2, 'g'], [4, 4, 'g']]) + '<p class="muted">떨어져 있어도 같은 대각선 줄이면 안 돼요.</p>'; } }
+};
+var WEEK = null, STAGES = [];
+function jong(w) { var c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 !== 0; }
+function wa(w) { return w + (jong(w) ? '과' : '와'); }
+function ga(w) { return w + (jong(w) ? '이' : '가'); }
+function yeyo(w) { return w + (jong(w) ? '이에요' : '예요'); }
+function stageRules(i) { return i === 0 ? [WEEK.a] : i === 1 ? [WEEK.b] : [WEEK.a, WEEK.b]; }
+function descOf(i) { var rs = stageRules(i); return rs.length === 1 ? RULES[rs[0]].name + '만' : RULES[rs[0]].name + ' + ' + RULES[rs[1]].name; }
+function card(h, body) { return '<div class="card"><h3>' + h + '</h3>' + body + '</div>'; }
 function showRules(then) {
-  $('rulesSheet').innerHTML = '<h2>특별 주간 순회 · ' + WEEK.name + '</h2><p>' + WEEK.intro + '</p>' +
-    WEEK.rules.map(cardHtml).join('') + '<button class="go" id="rulesOk">알겠습니다</button>';
+  var A = RULES[WEEK.a], B = RULES[WEEK.b];
+  $('rulesSheet').innerHTML = '<h2>특별 주간 순회 · ' + WEEK.title + '</h2><p>이번 주엔 <b>' + wa(A.name) + '</b> <b>' + ga(B.name) + '</b> 나와요. 1단계는 ' + A.name + '만, 2단계는 ' + B.name + '만, 3단계부터는 둘 다 나와요. 앞 단계를 깨야 다음 단계가 열려요.</p>' +
+    card('기본은 그대로', '<p>가로줄·세로줄·댁마다 관리원 <b>한 명씩</b>(두 명 순회 판은 두 명씩), 관리원끼리는 대각선으로도 붙으면 안 돼요.</p>') +
+    card(A.name, A.card()) + card(B.name, B.card()) +
+    card('이번 주 순서', '<table class="ord">' + STAGES.map(function (S, i) { return '<tr><td>' + (i + 1) + ' ' + NAMES[i] + '</td><td>' + descOf(i) + ' · ' + S.n + '×' + S.n + '</td></tr>'; }).join('') + '</table>') +
+    card('특별 순회에선', '<p>X와 메모는 본 게임처럼 다 쓸 수 있어요. 한 번 누르면 X, X를 빠르게 한 번 더 누르거나 길게 누르면 관리원이 서요.</p><p>대신 <b>힌트, 막시밀리안, 막혔다는 알림이 없어요.</b> 규칙에 바로 걸리는 자리만 빨갛게 표시돼요.</p>') +
+    '<button class="go" id="rulesOk">알겠습니다</button>';
   $('rulesVeil').classList.add('on');
-  $('rulesOk').onclick = function () { $('rulesVeil').classList.remove('on'); save.seen = 1; store(); if (then) then(); };
+  $('rulesOk').onclick = function () { $('rulesVeil').classList.remove('on'); cur.seen = 1; store(); if (then) then(); };
 }
+function daysLeft() { var end = EPOCH + (WABS + 1) * 7 * 864e5, d = Math.ceil((end - Date.now()) / 864e5); return d; }
 
 // ── 단계 목록 ──
 function renderList() {
-  $('chips').innerHTML = WEEK.chips.map(function (c) { return '<button class="chip" data-r="' + c[1] + '">' + c[0] + '</button>'; }).join('');
+  var dl = daysLeft();
+  $('sub').textContent = '이번 주: ' + WEEK.title + (dl >= 1 && dl <= 7 ? ' · ' + (dl === 1 ? '오늘 자정까지' : dl + '일 남음') : '');
+  $('chips').innerHTML = [WEEK.a, WEEK.b].map(function (k) { return '<button class="chip" data-r="' + k + '">' + RULES[k].name + '</button>'; }).join('') + '<button class="chip" data-r="tools">힌트 없음</button>';
   $('stages').innerHTML = STAGES.map(function (S, i) {
-    var open = i === 0 || save.cleared[i - 1], best = save.best[i];
-    return '<button class="st s' + (i + 1) + '" data-i="' + i + '"' + (open ? '' : ' disabled') + '><span class="no">' + (i + 1) + '</span><span><span class="nm">' + S.name + '</span><span class="ds">' + S.desc + ' · ' + S.n + '×' + S.n + '</span></span><span class="bt">' + (best ? '최고 ' + clock(best) : open ? '' : '잠김') + '</span></button>';
+    var open = i === 0 || cur.cleared[i - 1], best = cur.best[i];
+    return '<button class="st s' + (i + 1) + '" data-i="' + i + '"' + (open ? '' : ' disabled') + '><span class="no">' + (i + 1) + '</span><span><span class="nm">' + NAMES[i] + '</span><span class="ds">' + descOf(i) + ' · ' + S.n + '×' + S.n + '</span></span><span class="bt">' + (best ? '최고 ' + clock(best) : open ? '' : '잠김') + '</span></button>';
   }).join('');
 }
 $('stages').addEventListener('click', function (e) { var b = e.target.closest('.st'); if (b && !b.disabled) start(Number(b.dataset.i)); });
 $('chips').addEventListener('click', function (e) { if (e.target.closest('.chip')) showRules(); });
-$('rulesBtn').onclick = function () { showRules(); };
+$('rulesBtn').onclick = function () { if (WEEK) showRules(); };
 
 // ── 판 ──
 var S = null, st = null, notes = null, memoOn = false, lastTap = null, hist = [], fut = [], t0 = 0, acc = 0, timer = null, done = false, si = 0;
@@ -218,13 +245,13 @@ function wraps(a, b) { return S.torus && Math.abs(a - b) > 1 && Math.abs(a - b) 
 function clashKind(r1, c1, r2, c2) {
   var dr = d(r1, r2), dc = d(c1, c2);
   if (dr <= 1 && dc <= 1) return (wraps(r1, r2) || wraps(c1, c2)) ? 'wrap' : 'near';
-  if (S.knight && ((dr === 1 && dc === 2) || (dr === 2 && dc === 1))) return 'knight';
   return null;
 }
+function nbrs(r, c) { var out = [], n = S.n; for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) { if (!a && !b) continue; var rr = r + a, cc = c + b; if (S.torus) { rr = (rr + n) % n; cc = (cc + n) % n; } if (rr < 0 || cc < 0 || rr >= n || cc >= n) continue; out.push([rr, cc]); } return out; }
 function evaluate() {
-  var n = S.n, q = S.q, pcs = [], bad = {}, why = null, row = new Array(n).fill(0), col = new Array(n).fill(0), grp = new Array(n).fill(0);
+  var n = S.n, q = S.q, pcs = [], bad = {}, why = null, row = new Array(n).fill(0), col = new Array(n).fill(0), grp = new Array(n).fill(0), i, j;
   for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (st[r][c] === 2) { pcs.push([r, c]); row[r]++; col[c]++; grp[S.reg[r][c]]++; }
-  for (var i = 0; i < pcs.length; i++) for (var j = i + 1; j < pcs.length; j++) {
+  for (i = 0; i < pcs.length; i++) for (j = i + 1; j < pcs.length; j++) {
     var k = clashKind(pcs[i][0], pcs[i][1], pcs[j][0], pcs[j][1]);
     if (k) { bad[pcs[i]] = bad[pcs[j]] = 1; why = why || k; }
   }
@@ -232,58 +259,58 @@ function evaluate() {
     var a = pcs[i], b = pcs[j];
     if (S.reg[a[0]][a[1]] === S.reg[b[0]][b[1]] && (a[0] === b[0] || a[1] === b[1])) { bad[a] = bad[b] = 1; why = why || 'sep'; }
   }
+  if (S.diag) { var d1 = {}, d2 = {}; pcs.forEach(function (p) { (d1[p[0] + p[1]] = d1[p[0] + p[1]] || []).push(p); (d2[p[0] - p[1]] = d2[p[0] - p[1]] || []).push(p); });
+    [d1, d2].forEach(function (D) { Object.keys(D).forEach(function (k) { if (D[k].length > q) { D[k].forEach(function (p) { bad[p] = 1; }); why = why || 'diag'; } }); }); }
   pcs.forEach(function (p) {
     if (row[p[0]] > q) { bad[p] = 1; why = why || 'row'; }
     if (col[p[1]] > q) { bad[p] = 1; why = why || 'col'; }
     if (grp[S.reg[p[0]][p[1]]] > q) { bad[p] = 1; why = why || 'house'; }
   });
-  if (pcs.length === n * q && !Object.keys(bad).length) (S.clues || []).forEach(function (k) {
-    if (k.t !== 'a') return; var D = { u: [-1, 0], d: [1, 0], l: [0, -1], r: [0, 1] }[k.v], a = k.r + D[0], b = k.c + D[1], ok = false;
-    while (a >= 0 && b >= 0 && a < n && b < n) { if (st[a][b] === 2) { ok = true; break; } a += D[0]; b += D[1]; }
-    if (!ok) { bad[[k.r, k.c]] = 1; why = why || 'arrow'; }
+  var full0 = pcs.length === n * q && !Object.keys(bad).length;
+  (S.clues || []).forEach(function (k) {
+    if (k.t === 'n') { var m = nbrs(k.r, k.c).filter(function (x) { return st[x[0]][x[1]] === 2; }).length; if (m > k.v || (full0 && m !== k.v)) { bad[[k.r, k.c]] = 1; why = why || 'count'; } }
+    if (k.t === 'a' && full0) { var D = { u: [-1, 0], d: [1, 0], l: [0, -1], r: [0, 1] }[k.v], aa = k.r + D[0], bb = k.c + D[1], ok = false;
+      while (aa >= 0 && bb >= 0 && aa < n && bb < n) { if (st[aa][bb] === 2) { ok = true; break; } aa += D[0]; bb += D[1]; }
+      if (!ok) { bad[[k.r, k.c]] = 1; why = why || 'arrow'; } }
   });
-  var full = pcs.length === n * q && !Object.keys(bad).length && row.every(function (x) { return x === q; }) && col.every(function (x) { return x === q; }) && grp.every(function (x) { return x === q; });
+  var full = full0 && !Object.keys(bad).length && row.every(function (x) { return x === q; }) && col.every(function (x) { return x === q; }) && grp.every(function (x) { return x === q; });
   return { bad: bad, why: why, full: full, count: pcs.length };
 }
 var WHY = {
-  near: '관리원끼리 붙었어요. 대각선도 안 돼요.',
-  wrap: '둥근 영지라 끝과 끝도 이웃이에요. 반대편 끝 사람과 붙었어요.',
-  knight: '말발굽 자리예요. 두 칸 가고 한 칸 꺾은 자리엔 못 서요.',
-  sep: '한 댁의 두 사람은 같은 줄에 못 서요.', arrow: '빨간 이정표가 가리키는 쪽에 아무도 없어요.', row: '한 가로줄에 너무 많이 섰어요.', col: '한 세로줄에 너무 많이 섰어요.', house: '한 댁에 너무 많이 보냈어요.'
+  near: '관리원끼리 붙었어요. 대각선도 안 돼요.', wrap: '둥근 영지라 끝과 끝도 이웃이에요. 반대편 끝 사람과 붙었어요.',
+  sep: '한 댁의 두 사람은 같은 줄에 못 서요.', diag: '같은 대각선 줄에 너무 많이 섰어요.', count: '빨간 숫자 칸 둘레의 관리원 수가 숫자와 안 맞아요.', arrow: '빨간 이정표가 가리키는 쪽에 아무도 없어요.',
+  row: '한 가로줄에 너무 많이 섰어요.', col: '한 세로줄에 너무 많이 섰어요.', house: '한 댁에 너무 많이 보냈어요.'
 };
 function sayLine(t) { $('say').textContent = t; }
 var els = [];
 function build() {
-  var n = S.n, b = $('board'), g0 = 0, m = n + 2 * g0;
-  b.style.gridTemplateColumns = 'repeat(' + m + ', 1fr)'; b.innerHTML = ''; els = [];
+  var n = S.n, b = $('board');
+  b.style.gridTemplateColumns = 'repeat(' + n + ', 1fr)'; b.innerHTML = ''; els = [];
   b.classList.toggle('tor', !!S.torus);
-  for (var R = -g0; R < n + g0; R++) for (var C = -g0; C < n + g0; C++) {
-    var r = (R + n) % n, c = (C + n) % n, ghost = R !== r || C !== c, e = document.createElement('div'), g = S.reg[r][c];
-    e.className = 'cell' + (ghost ? ' ghost' : ''); e.style.background = S.colors[g];
-    if (!ghost) { e.dataset.r = r; e.dataset.c = c; }
-    var side = function (a, bb) {
-      if (!ghost && (a < 0 || bb < 0 || a >= n || bb >= n)) return '2px solid #241311';
-      var a2 = (a + n) % n, b2 = (bb + n) % n;
-      return S.reg[a2][b2] !== g ? '2px solid #241311' : '0.5px solid rgba(36,19,17,.25)';
-    };
-    if (ghost) e.style.border = '1px solid rgba(20,8,8,.35)'; else { e.style.borderTop = side(r - 1, c); e.style.borderBottom = side(r + 1, c); e.style.borderLeft = side(r, c - 1); e.style.borderRight = side(r, c + 1); }
-    if (!ghost) {
-      if (R === 0) e.style.borderTop = side(-1, c); if (R === n - 1) e.style.borderBottom = side(n, c);
-      if (C === 0) e.style.borderLeft = side(r, -1); if (C === n - 1) e.style.borderRight = side(r, n);
-    }
+  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+    var e = document.createElement('div'), g = S.reg[r][c];
+    e.className = 'cell'; e.style.background = COLORS[g % COLORS.length]; e.dataset.r = r; e.dataset.c = c;
+    var side = function (a, bb) { if (a < 0 || bb < 0 || a >= n || bb >= n) return '2px solid #241311'; return S.reg[a][bb] !== g ? '2px solid #241311' : '0.5px solid rgba(36,19,17,.25)'; };
+    e.style.borderTop = side(r - 1, c); e.style.borderBottom = side(r + 1, c); e.style.borderLeft = side(r, c - 1); e.style.borderRight = side(r, c + 1);
     e._r = r; e._c = c; els.push(e); b.appendChild(e);
   }
   fit();
 }
 function fit() { var w = Math.min(window.innerWidth - 28, 532, window.innerHeight - 300); $('wrap').style.width = Math.max(260, w) + 'px'; }
 window.addEventListener('resize', function () { if (S) fit(); });
+var ARROW = { r: 0, d: 90, l: 180, u: 270 };
 function paint(ev) {
-  var blk = si === 0 ? blocked() : null;
+  var blk = si < 2 ? blocked() : null;
   $('board').classList.toggle('memo', memoOn); $('memo').classList.toggle('on', memoOn);
   els.forEach(function (e) {
     var r = e._r, c = e._c, v = st[r][c], m = notes[r][c], cl = S.cl[r][c];
-    if (cl) { if (!e._k) { e._k = 'clue'; e.classList.add(cl.t === 'h' ? 'hole' : 'sign'); if (cl.t === 'a') e.innerHTML = '<span class="sg"><svg viewBox="-10 -10 20 20"><g transform="rotate(' + ({ r: 0, d: 90, l: 180, u: 270 })[cl.v] + ')"><path d="M-7 0H5M0 -5.5L6 0L0 5.5" stroke="#5a3510" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span>'; if (cl.t === 'n') e.innerHTML = '<span class="sg nm">' + cl.v + '</span>'; } e.classList.toggle('bad', !!ev.bad[[r, c]]); return; }
-    var key = v + ':' + m + ':' + ((r * 7 + c * 3) % 9);
+    if (cl) {
+      if (!e._k) { e._k = 'clue'; e.classList.add(cl.t === 'h' ? 'hole' : 'sign');
+        if (cl.t === 'a') e.innerHTML = '<span class="sg"><svg viewBox="-10 -10 20 20"><g transform="rotate(' + ARROW[cl.v] + ')"><path d="M-7 0H5M0 -5.5L6 0L0 5.5" stroke="#5a3510" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span>';
+        if (cl.t === 'n') e.innerHTML = '<span class="sg nm">' + cl.v + '</span>'; }
+      e.classList.toggle('bad', !!ev.bad[[r, c]]); return;
+    }
+    var key = v + ':' + m;
     if (e._k !== key) {
       e._k = key; e.innerHTML = '';
       if (v === 2) { var p = document.createElement('span'); p.className = 'pc'; p.style.backgroundImage = 'url(img/staff-' + ((r * 7 + c * 3) % 9 + 1) + '.webp)'; e.appendChild(p); }
@@ -299,37 +326,36 @@ function paint(ev) {
   var mk = 0; for (var r = 0; r < S.n; r++) for (var c = 0; c < S.n; c++) if (notes[r][c] === 2 && st[r][c] === 0) mk++;
   $('memoApply').hidden = !mk || memoOn || done; $('memoApplyN').textContent = mk;
 }
-function memoApply() {
-  if (done || memoOn) return;
-  var n = S.n, any = false, last = null;
-  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (notes[r][c] && st[r][c] === 0 && !S.cl[r][c]) any = true;
-  if (!any) return;
-  push();
-  for (r = 0; r < n; r++) for (c = 0; c < n; c++) if (st[r][c] === 0 && !S.cl[r][c]) { if (notes[r][c] === 1) { st[r][c] = 1; notes[r][c] = 0; } else if (notes[r][c] === 2) { st[r][c] = 2; notes[r][c] = 0; last = [r, c]; } }
-  changed(last);
-}
+// 1·2단계(규칙 하나씩 익히는 판)에서만: 이미 못 서게 된 칸을 어둡게
 function blocked() {
-  var n = S.n, q = S.q, row = [], col = [], grp = [], out = [];
+  var n = S.n, q = S.q, row = [], col = [], grp = [], out = [], d1 = {}, d2 = {};
   for (var i = 0; i < n; i++) { row.push(0); col.push(0); grp.push(0); out.push(new Array(n).fill(0)); }
-  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (st[r][c] === 2) { row[r]++; col[c]++; grp[S.reg[r][c]]++; }
+  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (st[r][c] === 2) { row[r]++; col[c]++; grp[S.reg[r][c]]++; d1[r + c] = (d1[r + c] || 0) + 1; d2[r - c] = (d2[r - c] || 0) + 1; }
   for (r = 0; r < n; r++) for (c = 0; c < n; c++) {
     if (S.cl[r][c]) continue;
-    if (st[r][c] === 2) { for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) { var rr = r + a, cc = c + b; if (S.torus) { rr = (rr + n) % n; cc = (cc + n) % n; } if (rr >= 0 && cc >= 0 && rr < n && cc < n) out[rr][cc] = 1; } }
+    if (st[r][c] === 2) nbrs(r, c).forEach(function (x) { out[x[0]][x[1]] = 1; });
     if (row[r] >= q || col[c] >= q || grp[S.reg[r][c]] >= q) out[r][c] = 1;
+    if (S.diag && ((d1[r + c] || 0) >= q || (d2[r - c] || 0) >= q)) out[r][c] = 1;
     if (S.sep && st[r][c] === 2) for (var k = 0; k < n; k++) { if (S.reg[r][k] === S.reg[r][c]) out[r][k] = 1; if (S.reg[k][c] === S.reg[r][c]) out[k][c] = 1; }
   }
   return out;
 }
 function elapsed() { return Math.round((acc + (t0 ? Date.now() - t0 : 0)) / 1000); }
 function tick() { $('clock').textContent = clock(elapsed()); }
+function lineFor(i) {
+  if (i === 0) return RULES[WEEK.a].line + ' 한 번 누르면 X, 빠르게 한 번 더 누르거나 길게 누르면 관리원이 서요.';
+  if (i === 1) return RULES[WEEK.b].line;
+  if (i === 2) return '이제 ' + wa(RULES[WEEK.a].name) + ' ' + ga(RULES[WEEK.b].name) + ' 같이 나와요.';
+  return '이번 판은 제가 도와드릴 게 없어요. 다녀오세요, 지점장님.';
+}
 function start(i) {
   si = i; S = STAGES[i]; done = false; hist = []; fut = [];
   S.cl = []; for (var y = 0; y < S.n; y++) S.cl.push(new Array(S.n).fill(null)); (S.clues || []).forEach(function (k) { S.cl[k.r][k.c] = k; });
   st = []; notes = []; for (var r = 0; r < S.n; r++) { st.push(new Array(S.n).fill(0)); notes.push(new Array(S.n).fill(0)); } memoOn = false; lastTap = null;
-  $('ttl').innerHTML = (i + 1) + '단계 · ' + S.name + '<small>' + S.desc + ' · ' + S.n + '×' + S.n + '</small>';
+  $('ttl').innerHTML = (i + 1) + '단계 · ' + NAMES[i] + '<small>' + descOf(i) + ' · ' + S.n + '×' + S.n + '</small>';
   $('list').hidden = true; $('play').hidden = false;
   build(); paint(evaluate());
-  sayLine(S.line);
+  sayLine(lineFor(i));
   acc = 0; t0 = Date.now(); clearInterval(timer); timer = setInterval(tick, 500); tick();
   window.scrollTo(0, 0);
 }
@@ -355,45 +381,63 @@ function place(r, k) {
 }
 var press = null;
 $('board').addEventListener('pointerdown', function (e) {
-  var c = e.target.closest('.cell'); if (!c || done || c.classList.contains('ghost') || c.classList.contains('hole') || c.classList.contains('sign')) return;
+  var c = e.target.closest('.cell'); if (!c || done || c.classList.contains('hole') || c.classList.contains('sign')) return;
   var r = Number(c.dataset.r), k = Number(c.dataset.c);
   press = { r: r, k: k, long: false, t: setTimeout(function () { if (press) { press.long = true; lastTap = null; if (st[r][k] !== 2) place(r, k); if (navigator.vibrate) navigator.vibrate(15); } }, 420) };
 });
-['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { $('board').addEventListener(ev, function (e) {
+['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { $('board').addEventListener(ev, function () {
   if (!press) return; clearTimeout(press.t); var p = press; press = null;
   if (ev === 'pointerup' && !p.long && !done) tap(p.r, p.k);
 }); });
 $('board').addEventListener('contextmenu', function (e) { e.preventDefault(); });
 $('memo').onclick = function () { if (done) return; memoOn = !memoOn; lastTap = null; paint(evaluate()); };
+function memoApply() {
+  if (done || memoOn) return;
+  var n = S.n, any = false, last = null, r, c;
+  for (r = 0; r < n; r++) for (c = 0; c < n; c++) if (notes[r][c] && st[r][c] === 0 && !S.cl[r][c]) any = true;
+  if (!any) return;
+  push();
+  for (r = 0; r < n; r++) for (c = 0; c < n; c++) if (st[r][c] === 0 && !S.cl[r][c]) { if (notes[r][c] === 1) { st[r][c] = 1; notes[r][c] = 0; } else if (notes[r][c] === 2) { st[r][c] = 2; notes[r][c] = 0; last = [r, c]; } }
+  changed(last);
+}
+$('memoApply').onclick = memoApply;
 function changed(placed) {
   var ev = evaluate(); paint(ev);
-  if (placed && ev.bad[placed] && si === 0) sayLine(WHY[ev.why] || '규칙에 걸렸어요.');
-  else if (placed && si === 0) sayLine(ev.count + '명 세웠어요. 모두 ' + S.n * S.q + '명이에요.');
+  if (placed && ev.bad[placed] && si < 2) sayLine(WHY[ev.why] || '규칙에 걸렸어요.');
+  else if (ev.why && si < 2 && (ev.why === 'arrow' || ev.why === 'count')) sayLine(WHY[ev.why]);
+  else if (placed && si < 2) sayLine(ev.count + '명 세웠어요. 모두 ' + S.n * S.q + '명이에요.');
   if (ev.full) win();
 }
 $('undo').onclick = function () { if (!hist.length || done) return; fut.push(shot()); load(hist.pop()); changed(null); };
 $('redo').onclick = function () { if (!fut.length || done) return; hist.push(shot()); load(fut.pop()); changed(null); };
-$('memoApply').onclick = memoApply;
 $('reset').onclick = function () { if (done) return;
   if (memoOn) { push(); notes = notes.map(function (x) { return x.map(function () { return 0; }); }); changed(null); return; }
   push(); st = st.map(function (x) { return x.map(function () { return 0; }); }); notes = notes.map(function (x) { return x.map(function () { return 0; }); }); changed(null); };
 document.addEventListener('visibilitychange', function () { if (!S || done) return; if (document.hidden) { acc += Date.now() - t0; t0 = 0; } else t0 = Date.now(); });
+var AFTER = ['', '', '판이 한 칸 커져요.', '', '마지막이에요. 백작가에서 부르셨어요.', ''];
 function win() {
   done = true; var t = elapsed(); acc = t * 1000; t0 = 0; clearInterval(timer); tick();
-  var first = !save.best[si], better = !save.best[si] || t < save.best[si];
-  if (better) save.best[si] = t; save.cleared[si] = 1; store();
+  var first = !cur.best[si], better = !cur.best[si] || t < cur.best[si];
+  if (first) cur.first = cur.first || {}, cur.first[si] = t;
+  if (better) cur.best[si] = t; cur.cleared[si] = 1; store();
+  if (window.onSpecialClear) try { window.onSpecialClear(WABS, si, t, first); } catch (e) {}
   var last = si === STAGES.length - 1;
-  $('doneSheet').innerHTML = '<h2>' + (si + 1) + '단계 통과 · ' + S.name + '</h2><div class="big">' + clockKo(t) + '</div>' +
-    '<p class="muted">' + (better && !first ? '최고 기록을 새로 썼어요!' : first ? '첫 통과 기록이에요.' : '최고 기록 ' + clockKo(save.best[si])) + '</p>' +
-    '<p>' + (last ? '리나: 지점장님… 이번 주 특별 순회를 전부 끝내셨어요! 백작가에서도 만족하실 거예요.' : S.after) + '</p>' +
-    '<p class="muted">시험판이에요. 기록 화면을 캡처해서 보내 주세요.</p>' +
-    (last ? '' : '<button class="go" id="nextSt">' + (si + 2) + '단계 · ' + STAGES[si + 1].name + '</button>') + '<button class="go2" id="toListB">단계 목록</button>';
+  $('doneSheet').innerHTML = '<h2>' + (si + 1) + '단계 통과 · ' + NAMES[si] + '</h2><div class="big">' + clockKo(t) + '</div>' +
+    '<p class="muted">' + (better && !first ? '최고 기록을 새로 썼어요!' : first ? '첫 통과 기록이에요.' : '최고 기록 ' + clockKo(cur.best[si])) + '</p>' +
+    '<p>' + (last ? '리나: 지점장님… 이번 주 특별 순회를 전부 끝내셨어요! 백작가에서도 만족하실 거예요.' : (si === 1 ? '이제 ' + wa(RULES[WEEK.a].name) + ' ' + ga(RULES[WEEK.b].name) + ' 같이 나와요.' : si === 0 ? '다음은 ' + yeyo(RULES[WEEK.b].name) + '.' : AFTER[si] || '다음 판도 다녀오세요.')) + '</p>' +
+    (last ? '' : '<button class="go" id="nextSt">' + (si + 2) + '단계 · ' + NAMES[si + 1] + '</button>') + '<button class="go2" id="toListB">단계 목록</button>';
   $('doneVeil').classList.add('on');
   if ($('nextSt')) $('nextSt').onclick = function () { $('doneVeil').classList.remove('on'); start(si + 1); };
   $('toListB').onclick = function () { $('doneVeil').classList.remove('on'); toList(); };
 }
-renderList();
-if (!save.seen) showRules();
+// ── 이번 주 불러오기 ──
+function boot(w) {
+  WEEK = w; WEEK.title = wa(RULES[w.a].name) + ' ' + RULES[w.b].name;
+  STAGES = w.stages;
+  renderList();
+  if (!cur.seen) showRules();
+}
+fetch('weeks/w' + (WIDX + 1) + '.json').then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(boot, function () { $('sub').textContent = '이번 주 일정을 못 불러왔어요. 인터넷을 확인하고 다시 열어 주세요.'; });
 </script>
 </body>
 </html>
