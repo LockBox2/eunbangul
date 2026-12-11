@@ -58,7 +58,7 @@ button { font: inherit; }
 .rina i { width: 54px; height: 54px; border-radius: 50%; flex: none; background: #2a1d10 url("img/rina-base.webp") center 12% / 150% auto no-repeat; border: 2px solid #9a6a2a; }
 .rina p { margin: 0; background: var(--paper); color: var(--ink); padding: 9px 12px; border-radius: 12px; font-size: .92em; line-height: 1.4; flex: 1; }
 .wrap { position: relative; margin: 0 auto; }
-.board { -webkit-touch-callout: none; display: grid; width: 100%; aspect-ratio: 1/1; background: #1a130a; border: 3px solid #c08a3e; border-radius: 10px; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; box-shadow: 0 0 30px rgba(232,170,80,.22), 0 10px 24px rgba(0,0,0,.6); }
+.board { -webkit-touch-callout: none; display: grid; width: 100%; aspect-ratio: 1/1; background: #1a130a; border: 3px solid #c08a3e; border-radius: 10px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 0 30px rgba(232,170,80,.22), 0 10px 24px rgba(0,0,0,.6); }
 .cell { position: relative; border: 0 solid #241311; cursor: pointer; }
 .cell .pc { position: absolute; inset: 4% 6% 3%; background: center bottom / contain no-repeat; animation: pop .2s ease-out; }
 
@@ -389,16 +389,45 @@ function place(r, k) {
   if (memoOn) { if (st[r][k] !== 0) return; push(); notes[r][k] = notes[r][k] === 2 ? 0 : 2; changed(null); return; }
   push(); st[r][k] = 2; notes[r][k] = 0; changed([r, k]);
 }
-var press = null;
+// 누르기·길게 누르기·문질러 X 치기 (본편과 같게)
+var drag = null;
+function cellAt(x, y) { var el = document.elementFromPoint(x, y); while (el && el !== $('board') && !(el.classList && el.classList.contains('cell'))) el = el.parentNode; if (!el || el === $('board') || !el.dataset || el.dataset.r == null) return null; return [Number(el.dataset.r), Number(el.dataset.c)]; }
+function clueAt(r, c) { return !!(S && S.cl[r][c]); }
 $('board').addEventListener('pointerdown', function (e) {
-  var c = e.target.closest('.cell'); if (!c || done || c.classList.contains('hole') || c.classList.contains('sign')) return;
-  var r = Number(c.dataset.r), k = Number(c.dataset.c);
-  press = { r: r, k: k, long: false, t: setTimeout(function () { if (press) { press.long = true; lastTap = null; if (st[r][k] !== 2) place(r, k); if (navigator.vibrate) navigator.vibrate(15); } }, 420) };
+  if (done || !S) return;
+  var at = cellAt(e.clientX, e.clientY); if (!at || clueAt(at[0], at[1])) return;
+  drag = { start: at, painting: false, held: false, erase: false };
+  drag.timer = setTimeout(function () { if (drag && !drag.painting) { drag.held = true; lastTap = null; if (st[at[0]][at[1]] !== 2) place(at[0], at[1]); if (navigator.vibrate) navigator.vibrate(15); } }, 420);
+  try { $('board').setPointerCapture(e.pointerId); } catch (err) {}
+  e.preventDefault();
 });
-['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { $('board').addEventListener(ev, function () {
-  if (!press) return; clearTimeout(press.t); var p = press; press = null;
-  if (ev === 'pointerup' && !p.long && !done) tap(p.r, p.k);
-}); });
+$('board').addEventListener('pointermove', function (e) {
+  if (!drag || done) return;
+  var at = cellAt(e.clientX, e.clientY); if (!at) return;
+  var a = drag.start;
+  if (!drag.painting) {
+    if (at[0] === a[0] && at[1] === a[1]) return;
+    if (drag.held) return;
+    clearTimeout(drag.timer); drag.painting = true; push(); lastTap = null;
+    drag.memo = memoOn;
+    if (drag.memo) { if (st[a[0]][a[1]] !== 0) { drag.noop = true; return; } drag.erase = notes[a[0]][a[1]] === 1; if (notes[a[0]][a[1]] !== 2) notes[a[0]][a[1]] = drag.erase ? 0 : 1; }
+    else { drag.erase = st[a[0]][a[1]] === 1; if (drag.erase) st[a[0]][a[1]] = 0; else if (st[a[0]][a[1]] === 0) st[a[0]][a[1]] = 1; }
+  }
+  if (drag.noop || clueAt(at[0], at[1])) { paint(evaluate()); return; }
+  var r = at[0], c = at[1];
+  if (drag.memo) { if (st[r][c] === 0 && notes[r][c] === (drag.erase ? 1 : 0)) notes[r][c] = drag.erase ? 0 : 1; }
+  else if (drag.erase) { if (st[r][c] === 1) st[r][c] = 0; }
+  else if (st[r][c] === 0) st[r][c] = 1;
+  paint(evaluate());
+});
+function endDrag() {
+  if (!drag) return;
+  var d = drag; drag = null; clearTimeout(d.timer);
+  if (d.held) return;
+  if (d.painting) changed(null); else if (!done) tap(d.start[0], d.start[1]);
+}
+$('board').addEventListener('pointerup', endDrag);
+$('board').addEventListener('pointercancel', function () { if (drag) clearTimeout(drag.timer); drag = null; if (S) paint(evaluate()); });
 $('board').addEventListener('contextmenu', function (e) { e.preventDefault(); });
 $('memo').onclick = function () { if (done) return; memoOn = !memoOn; lastTap = null; paint(evaluate()); };
 function memoApply() {
