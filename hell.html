@@ -419,11 +419,15 @@ function start(i) {
   $('list').hidden = true; $('play').hidden = false;
   build(); paint(evaluate());
   sayLine(lineFor(i));
-  acc = 0; t0 = Date.now(); clearInterval(timer); timer = setInterval(tick, 500); tick();
+  acc = 0;
+  // 하다 나갔다 와도(새로 고침 포함) 놓아 둔 자리와 시계가 이어진다. 첫 기록이 순위에 오르니 시계를 되돌릴 수 없게
+  var w = cur.wip; if (w && w.si === i && w.st && w.st.length === S.n) { st = w.st; notes = w.notes; acc = (w.t | 0) * 1000; paint(evaluate()); sayLine('아까 하던 자리 그대로예요. 시계도 이어서 가요.'); }
+  t0 = Date.now(); clearInterval(timer); timer = setInterval(tick, 500); tick();
   window.scrollTo(0, 0);
 }
 function blank() { var a = []; for (var r = 0; r < S.n; r++) { a.push(new Array(S.n).fill(0)); for (var c = 0; c < S.n; c++) if (S.fx && S.fx[r][c]) a[r][c] = 2; } return a; }
-function toList() { clearInterval(timer); S = null; $('play').hidden = true; $('list').hidden = false; renderList(); showRank(); }
+function wipSave() { if (S && !done && st) { cur.wip = { si: si, st: st, notes: notes, t: elapsed() }; store(); } }
+function toList() { wipSave(); clearInterval(timer); S = null; $('play').hidden = true; $('list').hidden = false; renderList(); showRank(); }
 $('toList').onclick = toList;
 function shot() { return { st: st.map(function (x) { return x.slice(); }), notes: notes.map(function (x) { return x.slice(); }) }; }
 function load(o) { st = o.st; notes = o.notes; }
@@ -497,7 +501,7 @@ function memoApply() {
 }
 $('memoApply').onclick = memoApply;
 function changed(placed) {
-  var ev = evaluate(); paint(ev);
+  var ev = evaluate(); paint(ev); wipSave();
   if (placed) sfx(ev.bad[placed] ? 'clash' : 'place');
   if (placed && ev.bad[placed] && si < 2) sayLine(WHY[ev.why] || '규칙에 걸렸어요.');
   else if (ev.why && si < 2 && (ev.why === 'arrow' || ev.why === 'count')) sayLine(WHY[ev.why]);
@@ -509,10 +513,11 @@ $('redo').onclick = function () { if (!fut.length || done) return; hist.push(sho
 $('reset').onclick = function () { if (done) return;
   if (memoOn) { push(); notes = notes.map(function (x) { return x.map(function () { return 0; }); }); changed(null); return; }
   push(); st = blank(); notes = notes.map(function (x) { return x.map(function () { return 0; }); }); changed(null); };
-document.addEventListener('visibilitychange', function () { if (!S || done) return; if (document.hidden) { acc += Date.now() - t0; t0 = 0; } else t0 = Date.now(); });
+document.addEventListener('visibilitychange', function () { if (!S || done) return; if (document.hidden) { acc += Date.now() - t0; t0 = 0; wipSave(); } else t0 = Date.now(); });
+window.addEventListener('pagehide', wipSave);
 var AFTER = ['', '', '판이 한 칸 커져요.', '', '마지막이에요. 백작가에서 부르셨어요.', ''];
 function win() {
-  done = true; sfx('clear'); var t = elapsed(); acc = t * 1000; t0 = 0; clearInterval(timer); tick();
+  done = true; cur.wip = null; sfx('clear'); var t = elapsed(); acc = t * 1000; t0 = 0; clearInterval(timer); tick();
   var first = !cur.best[si], better = !cur.best[si] || t < cur.best[si];
   if (first) cur.first = cur.first || {}, cur.first[si] = t;
   if (better) cur.best[si] = t; cur.cleared[si] = 1; store();
