@@ -45,6 +45,9 @@ button { font: inherit; }
 .wrank li em { font-style: normal; color: #e3cdb0; font-variant-numeric: tabular-nums; }
 .wrank li.mine span { color: var(--gold); font-weight: 700; }
 .wrank p { margin: 6px 0 0; font-size: .86em; color: #c9ad8e; }
+.wrank .nk { display: flex; gap: 6px; margin-top: 8px; }
+.wrank .nk input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid #6b4a2a; background: #f4efe4; color: #1a2038; font: inherit; }
+.wrank .nk button { padding: 8px 14px; border-radius: 10px; border: 0; background: #8a5a1f; color: #fff; font: inherit; }
 .st.s6 { border-color: #c08a3e; box-shadow: 0 0 22px rgba(232,170,80,.22) inset; }
 .ghost { margin-top: 16px; width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #6b4a2a; background: transparent; color: #e3cdb0; cursor: pointer; }
 .back { display: inline-block; margin-top: 18px; color: #c9ad8e; font-size: .9em; }
@@ -506,7 +509,8 @@ function win() {
   $('toListB').onclick = function () { $('doneVeil').classList.remove('on'); toList(); };
 }
 // ── 이번 주 순위 ──
-function nick() { try { var o = JSON.parse(localStorage.getItem('eunbangul-ilji') || 'null'); return o && o.lbName || ''; } catch (e) { return ''; } }
+function nick() { try { var o = JSON.parse(localStorage.getItem('eunbangul-ilji') || 'null'); return o && o.lbName || localStorage.getItem('eunbangul-nick') || ''; } catch (e) { return ''; } }
+function cleanNick(v) { return String(v || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/^[=+\-@\s]+/, '').trim().slice(0, 12); }
 function pushFirsts() {
   if (!window.FB || !nick()) return Promise.resolve();
   cur.sent = cur.sent || {};
@@ -520,7 +524,12 @@ function showRank() {
     var el = $('wrank'); el.hidden = false;
     el.innerHTML = '<h3>이번 주 순위 · 완주(3~6단계 합)</h3><ol>' + (h || '<li><span>아직 아무도 6단계까지 깨지 않았어요.</span></li>') + '</ol><p id="wme"></p>';
     var spans = el.querySelectorAll('li span'); f.top.slice(0, 5).forEach(function (r, i) { spans[i].textContent = r.name; });
-    $('wme').textContent = !nick() ? '순위에 오르려면 본 게임 「순위표」에서 이름을 정해 주세요.' : (f.me ? '내 완주 ' + f.me.rank + '위 · ' + clock(f.me.t) : '') + (b.free.me ? (f.me ? ' · ' : '') + '1~2단계 ' + b.free.me.rank + '위 · ' + clock(b.free.me.t) : '') || '단계를 깨면 첫 통과 시간이 순위에 올라가요.';
+    if (!nick()) {
+      $('wme').innerHTML = '순위에 오르려면 이름을 정해 주세요. 실명은 쓰지 마세요.<span class="nk"><input id="nkIn" maxlength="12" placeholder="순위표 이름"><button id="nkOk">정하기</button></span>';
+      $('nkOk').onclick = function () { var v = cleanNick($('nkIn').value); if (!v) return; try { localStorage.setItem('eunbangul-nick', v); } catch (e) {} cur.sent = {}; store(); showRank(); };
+      return;
+    }
+    $('wme').textContent = (f.me ? '내 완주 ' + f.me.rank + '위 · ' + clock(f.me.t) : '') + (b.free.me ? (f.me ? ' · ' : '') + '1~2단계 ' + b.free.me.rank + '위 · ' + clock(b.free.me.t) : '') || '단계를 깨면 첫 통과 시간이 순위에 올라가요.';
   }, function () {});
 }
 // ── 이번 주 불러오기 ──
