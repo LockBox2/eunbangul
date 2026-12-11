@@ -48,7 +48,7 @@ button { font: inherit; }
 .rina i { width: 54px; height: 54px; border-radius: 50%; flex: none; background: #2a1110 url("img/rina-base.webp") center 12% / 150% auto no-repeat; border: 2px solid #a2412f; }
 .rina p { margin: 0; background: var(--paper); color: var(--ink); padding: 9px 12px; border-radius: 12px; font-size: .92em; line-height: 1.4; flex: 1; }
 .wrap { position: relative; margin: 0 auto; }
-.board { display: grid; width: 100%; aspect-ratio: 1/1; background: #1a0b0a; border: 3px solid #e0582f; border-radius: 10px; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; box-shadow: 0 0 30px rgba(255,70,30,.28), 0 10px 24px rgba(0,0,0,.6); }
+.board { -webkit-touch-callout: none; display: grid; width: 100%; aspect-ratio: 1/1; background: #1a0b0a; border: 3px solid #e0582f; border-radius: 10px; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; box-shadow: 0 0 30px rgba(255,70,30,.28), 0 10px 24px rgba(0,0,0,.6); }
 .cell { position: relative; border: 0 solid #241311; cursor: pointer; }
 .cell .pc { position: absolute; inset: 4% 6% 3%; background: center bottom / contain no-repeat; animation: pop .2s ease-out; }
 
@@ -64,9 +64,14 @@ button { font: inherit; }
 .torus .edge.h { left: 6px; right: 6px; height: 3px; }
 .torus .edge.v { top: 6px; bottom: 6px; width: 3px; background: repeating-linear-gradient(180deg, #ffb08f 0 6px, transparent 6px 11px); }
 .torus .edge.t { top: -9px; } .torus .edge.b { bottom: -9px; } .torus .edge.l { left: -9px; } .torus .edge.r { right: -9px; }
-.acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
 .acts button { padding: 11px 6px; border-radius: 12px; border: 1px solid #6e2a20; background: linear-gradient(#3a1714, #241010); color: #ffd7c8; cursor: pointer; }
 .acts button:disabled { opacity: .4; }
+.acts button.on { background: linear-gradient(#e8c46a, #b98a2c); color: #2a1406; border-color: #e8c46a; }
+.cell .x { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #8a2515; font-size: 1.5em; font-weight: 700; pointer-events: none; line-height: 1; }
+.cell .mx { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #3c5aa6; font-size: 1.1em; opacity: .8; pointer-events: none; }
+.cell .mp { position: absolute; left: 50%; top: 50%; width: 38%; height: 38%; transform: translate(-50%,-50%); border-radius: 50%; border: 2px dashed #3c5aa6; pointer-events: none; }
+.board.memo { outline: 3px dashed #e8c46a; outline-offset: 3px; }
 /* 덮개 */
 .veil { position: fixed; inset: 0; background: rgba(8,3,3,.78); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 10; }
 .veil.on { display: flex; }
@@ -101,6 +106,7 @@ button { font: inherit; }
     <div class="rina"><i></i><p id="say"></p></div>
     <div class="wrap" id="wrap"><div class="board" id="board"></div></div>
     <div class="acts">
+      <button id="memo">메모</button>
       <button id="undo">되돌리기</button>
       <button id="redo">앞으로</button>
       <button id="reset">다시 짜기</button>
@@ -111,9 +117,9 @@ button { font: inherit; }
 <div class="veil" id="doneVeil"><div class="sheet" id="doneSheet"></div></div>
 <script>
 'use strict';
-var STAGES = [{"n":9,"q":1,"torus":true,"reg":[[4,4,4,4,3,3,3,2,2],[4,4,4,4,4,3,5,5,2],[4,4,4,4,8,3,3,5,5],[4,4,4,4,8,8,8,5,5],[4,4,4,8,8,0,8,5,5],[4,6,1,8,1,0,5,5,5],[6,6,1,1,1,0,0,0,5],[6,6,6,1,1,7,0,0,5],[6,6,6,1,1,7,7,7,7]],"sol":[[4],[8],[1],[7],[3],[5],[2],[0],[6]],"colors":["#f9e79d","#c0e5bb","#a6ddfb","#dfc9fa","#ffc5bc","#ffd1a7","#a3e9e2","#c0d3ff","#dcdcdc","#e6d3a8","#cfe8a0"],"name":"규칙 적응","line":"둥근 영지에 익숙해지는 판이에요. 한 줄에 한 명씩. 끝과 끝도 이웃이라는 것만 기억하세요.","after":"몸풀기 끝. 다음부터는 두 명씩 돌아요."},{"n":10,"q":2,"torus":true,"reg":[[1,1,4,4,8,8,8,8,8,8],[1,1,4,4,3,3,3,8,8,8],[1,1,4,3,3,3,3,8,8,5],[1,1,4,3,3,3,3,0,8,5],[1,1,4,6,6,0,0,0,0,5],[1,2,6,6,6,0,0,9,9,5],[2,2,6,6,0,0,9,9,5,5],[2,2,2,2,9,9,9,5,5,5],[2,2,2,2,2,9,7,7,5,7],[2,2,2,7,7,7,7,7,7,7]],"sol":[[2,4],[0,6],[2,4],[0,8],[3,6],[1,8],[3,5],[7,9],[1,5],[7,9]],"colors":["#f9e79d","#c0e5bb","#a6ddfb","#dfc9fa","#ffc5bc","#ffd1a7","#a3e9e2","#c0d3ff","#dcdcdc","#e6d3a8","#cfe8a0"],"name":"두 명의 밤","line":"지옥에선 제가 도와드릴 게 없어요. 행운을 빌어요, 지점장님.","after":"두 명 순회도 해내셨네요. 판이 한 칸 커집니다."},{"n":11,"q":2,"torus":true,"reg":[[0,0,0,0,2,2,9,9,9,9,9],[0,0,0,0,2,2,2,9,9,9,9],[0,0,0,0,2,2,2,9,9,9,9],[6,0,6,2,2,2,8,3,3,9,9],[6,6,6,10,2,8,8,3,3,4,9],[6,6,6,10,2,7,8,3,3,4,4],[5,5,10,10,10,7,8,3,3,4,4],[5,10,10,10,7,7,7,7,3,4,4],[5,5,10,1,1,1,7,7,3,4,4],[5,5,10,10,1,1,1,1,1,4,4],[5,5,10,10,10,10,10,10,10,10,4]],"sol":[[4,9],[0,2],[4,9],[2,6],[0,8],[3,6],[1,8],[5,10],[3,7],[5,10],[1,7]],"colors":["#f9e79d","#c0e5bb","#a6ddfb","#dfc9fa","#ffc5bc","#ffd1a7","#a3e9e2","#c0d3ff","#dcdcdc","#e6d3a8","#cfe8a0"],"name":"열한 집","line":"지옥에선 제가 도와드릴 게 없어요. 행운을 빌어요, 지점장님.","after":"이제부터 진짜 지옥이에요."},{"n":11,"q":2,"torus":true,"reg":[[5,5,5,0,0,10,10,7,7,7,7],[5,0,0,0,0,10,10,7,7,7,7],[5,5,5,0,0,10,10,10,7,7,7],[5,5,5,5,0,0,0,10,7,7,4],[5,5,8,8,8,8,8,10,6,4,4],[5,5,2,2,1,8,8,6,6,6,4],[5,2,2,2,1,1,8,6,6,6,4],[2,2,2,2,1,3,3,6,6,6,4],[2,9,2,2,3,3,3,6,6,6,6],[2,9,2,2,9,3,3,6,6,6,6],[2,9,9,9,9,9,9,9,9,6,6]],"sol":[[3,5],[0,7],[3,9],[0,7],[2,9],[4,6],[1,10],[4,6],[2,8],[5,10],[1,8]],"colors":["#f9e79d","#c0e5bb","#a6ddfb","#dfc9fa","#ffc5bc","#ffd1a7","#a3e9e2","#c0d3ff","#dcdcdc","#e6d3a8","#cfe8a0"],"name":"끓는 물","line":"지옥에선 제가 도와드릴 게 없어요. 행운을 빌어요, 지점장님.","after":"마지막 한 판 남았어요. 지옥의 열탕이에요."},{"n":11,"q":2,"torus":true,"reg":[[0,0,0,7,7,7,4,4,4,4,4],[0,0,0,7,7,4,4,8,8,8,5],[0,0,7,7,7,4,4,8,1,8,5],[9,0,0,0,7,8,8,8,1,5,5],[9,0,10,10,8,8,8,1,1,1,5],[9,0,10,10,8,10,10,10,1,1,5],[9,9,9,10,10,10,10,10,1,5,5],[9,9,9,10,6,10,10,10,1,5,5],[3,3,9,10,6,6,6,2,2,2,5],[3,9,9,10,10,6,6,6,2,5,5],[3,9,10,10,10,10,6,6,2,5,5]],"sol":[[3,6],[1,9],[4,6],[2,10],[5,7],[0,9],[2,7],[4,10],[1,8],[3,5],[0,8]],"colors":["#f9e79d","#c0e5bb","#a6ddfb","#dfc9fa","#ffc5bc","#ffd1a7","#a3e9e2","#c0d3ff","#dcdcdc","#e6d3a8","#cfe8a0"],"name":"지옥의 열탕","line":"지옥에선 제가 도와드릴 게 없어요. 행운을 빌어요, 지점장님.","after":""}];
+var STAGES = [{"n":9,"q":1,"torus":true,"reg":[[8,8,8,3,3,3,3,3,3],[4,8,8,8,8,1,1,1,1],[4,4,4,8,0,0,0,1,5],[4,4,2,2,0,5,5,5,5],[4,4,2,2,2,5,5,5,5],[4,2,2,2,2,5,5,5,5],[2,2,7,7,2,5,5,5,5],[6,2,2,7,7,7,5,5,5],[6,2,7,7,7,5,5,5,5]],"sol":[[6],[2],[7],[4],[1],[3],[8],[5],[0]],"colors":["#f9e79d","#c0e5bb","#a6ddfb","#dfc9fa","#ffc5bc","#ffd1a7","#a3e9e2","#c0d3ff","#dcdcdc","#e6d3a8","#cfe8a0"],"name":"규칙 적응","line":"한 번 누르면 X, X를 빠르게 한 번 더 누르거나 길게 누르면 관리원이 서요. 끝과 끝도 이웃이에요.","after":"몸풀기 끝. 다음부터는 한 줄에 두 명씩 돌아요."},{"n":10,"q":2,"torus":true,"reg":[[7,7,1,1,1,6,6,4,4,4],[7,7,1,1,1,6,4,4,4,0],[7,7,7,1,1,6,6,0,4,0],[7,1,1,1,9,0,0,0,0,0],[7,7,7,9,9,0,0,0,3,0],[8,7,2,2,9,9,9,3,3,3],[8,2,2,2,9,9,3,3,5,5],[8,8,2,9,9,3,3,5,5,5],[8,8,2,2,9,9,3,5,5,5],[8,8,8,8,9,9,5,5,5,5]],"sol":[[5,9],[3,7],[1,5],[3,8],[0,6],[2,8],[0,4],[2,6],[4,9],[1,7]],"colors":["#f9e79d","#c0e5bb","#a6ddfb","#dfc9fa","#ffc5bc","#ffd1a7","#a3e9e2","#c0d3ff","#dcdcdc","#e6d3a8","#cfe8a0"],"name":"두 명의 밤","line":"지옥에선 제가 도와드릴 게 없어요. 행운을 빌어요, 지점장님.","after":"두 명 순회도 해내셨네요. 판이 한 칸 커집니다."},{"n":10,"q":2,"torus":true,"reg":[[1,1,4,4,8,8,8,8,8,8],[1,1,4,4,3,3,3,8,8,8],[1,1,4,3,3,3,3,8,8,5],[1,1,4,3,3,3,3,0,8,5],[1,1,4,6,6,0,0,0,0,5],[1,2,6,6,6,0,0,9,9,5],[2,2,6,6,0,0,9,9,5,5],[2,2,2,2,9,9,9,5,5,5],[2,2,2,2,2,9,7,7,5,7],[2,2,2,7,7,7,7,7,7,7]],"sol":[[2,4],[0,6],[2,4],[0,8],[3,6],[1,8],[3,5],[7,9],[1,5],[7,9]],"colors":["#f9e79d","#c0e5bb","#a6ddfb","#dfc9fa","#ffc5bc","#ffd1a7","#a3e9e2","#c0d3ff","#dcdcdc","#e6d3a8","#cfe8a0"],"name":"열 집의 밤","line":"지옥에선 제가 도와드릴 게 없어요. 행운을 빌어요, 지점장님.","after":"다음부턴 열한 집이에요."},{"n":11,"q":2,"torus":true,"reg":[[0,0,0,0,2,2,9,9,9,9,9],[0,0,0,0,2,2,2,9,9,9,9],[0,0,0,0,2,2,2,9,9,9,9],[6,0,6,2,2,2,8,3,3,9,9],[6,6,6,10,2,8,8,3,3,4,9],[6,6,6,10,2,7,8,3,3,4,4],[5,5,10,10,10,7,8,3,3,4,4],[5,10,10,10,7,7,7,7,3,4,4],[5,5,10,1,1,1,7,7,3,4,4],[5,5,10,10,1,1,1,1,1,4,4],[5,5,10,10,10,10,10,10,10,10,4]],"sol":[[4,9],[0,2],[4,9],[2,6],[0,8],[3,6],[1,8],[5,10],[3,7],[5,10],[1,7]],"colors":["#f9e79d","#c0e5bb","#a6ddfb","#dfc9fa","#ffc5bc","#ffd1a7","#a3e9e2","#c0d3ff","#dcdcdc","#e6d3a8","#cfe8a0"],"name":"열한 집","line":"지옥에선 제가 도와드릴 게 없어요. 행운을 빌어요, 지점장님.","after":"마지막 한 판 남았어요. 지옥의 열탕이에요."},{"n":11,"q":2,"torus":true,"reg":[[0,0,0,7,7,7,4,4,4,4,4],[0,0,0,7,7,4,4,8,8,8,5],[0,0,7,7,7,4,4,8,1,8,5],[9,0,0,0,7,8,8,8,1,5,5],[9,0,10,10,8,8,8,1,1,1,5],[9,0,10,10,8,10,10,10,1,1,5],[9,9,9,10,10,10,10,10,1,5,5],[9,9,9,10,6,10,10,10,1,5,5],[3,3,9,10,6,6,6,2,2,2,5],[3,9,9,10,10,6,6,6,2,5,5],[3,9,10,10,10,10,6,6,2,5,5]],"sol":[[3,6],[1,9],[4,6],[2,10],[5,7],[0,9],[2,7],[4,10],[1,8],[3,5],[0,8]],"colors":["#f9e79d","#c0e5bb","#a6ddfb","#dfc9fa","#ffc5bc","#ffd1a7","#a3e9e2","#c0d3ff","#dcdcdc","#e6d3a8","#cfe8a0"],"name":"지옥의 열탕","line":"지옥에선 제가 도와드릴 게 없어요. 행운을 빌어요, 지점장님.","after":""}];
 var WEEK = { name: '둥근 영지', rules: ['two', 'torus', 'hell'] };
-var KEY = 'eunbangul-hell-v1';
+var KEY = 'eunbangul-hell-v2';
 var save = { best: {}, cleared: {}, seen: 0 };
 try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) save = Object.assign(save, o); } catch (e) {}
 function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
@@ -142,7 +148,7 @@ function cardHtml(k) {
   if (k === 'torus') return '<div class="card"><h3>이번 주: 둥근 영지</h3><p>판의 <b>왼쪽 끝과 오른쪽 끝, 맨 위와 맨 아래가 서로 붙어 있는 걸로</b> 칩니다.</p><p>그래서 맨 왼쪽 칸에 관리원이 서면, <b>같은 높이의 맨 오른쪽 칸과 그 바로 위·아래 칸</b>에도 못 서요. 위아래도 똑같아요.</p>' +
     cellsSvg(5, [[2, 0, 'p'], [1, 0, 'x'], [3, 0, 'x'], [1, 1, 'x'], [2, 1, 'x'], [3, 1, 'x'], [1, 4, 'w'], [2, 4, 'w'], [3, 4, 'w']]) +
     '</svg><p class="muted">빨간 세 칸이 "반대편 끝이라 붙은" 칸이에요.</p><p>판 테두리 색이 표시예요. <b>노란 테두리(위·아래)끼리, 파란 테두리(왼쪽·오른쪽)끼리</b> 이어져 있어요. 1단계에선 못 서는 칸을 어둡게 칠해 드려요.</p></div>';
-  if (k === 'hell') return '<div class="card"><h3>지옥의 규칙</h3><p>메모 모드도 X도 없습니다. 칸을 누르면 바로 관리원이 서고, 다시 누르면 내려옵니다. 막시밀리안도, 막혔다는 알림도 없습니다. 규칙에 바로 걸리는 자리(붙음·한 줄에 너무 많음)만 빨갛게 표시돼요.</p></div>';
+  if (k === 'hell') return '<div class="card"><h3>지옥의 규칙</h3><p>X와 메모는 본 게임처럼 다 쓸 수 있어요. 한 번 누르면 X, X를 빠르게 한 번 더 누르거나 길게 누르면 관리원이 서요.</p><p>대신 <b>힌트, 막시밀리안, 막혔다는 알림이 없습니다.</b> 규칙에 바로 걸리는 자리(붙음·한 줄에 너무 많음)만 빨갛게 표시돼요.</p></div>';
   return '';
 }
 function showRules(then) {
@@ -154,7 +160,7 @@ function showRules(then) {
 
 // ── 단계 목록 ──
 function renderList() {
-  $('chips').innerHTML = '<button class="chip" data-r="two"><b>두 명 순회</b></button><button class="chip" data-r="torus"><b>둥근 영지</b></button><button class="chip" data-r="hell">메모·X 없음</button>';
+  $('chips').innerHTML = '<button class="chip" data-r="two"><b>두 명 순회</b></button><button class="chip" data-r="torus"><b>둥근 영지</b></button><button class="chip" data-r="hell">힌트 없음</button>';
   $('stages').innerHTML = STAGES.map(function (S, i) {
     var open = i === 0 || save.cleared[i - 1], best = save.best[i];
     return '<button class="st s' + (i + 1) + '" data-i="' + i + '"' + (open ? '' : ' disabled') + '><span class="no">' + (i + 1) + '</span><span><span class="nm">' + S.name + '</span><span class="ds">' + S.n + '×' + S.n + ' · ' + (S.q === 2 ? '두 명 순회' : '한 명 순회') + (S.torus ? ' · 둥근 영지' : '') + '</span></span><span class="bt">' + (best ? '최고 ' + clock(best) : open ? '' : '잠김') + '</span></button>';
@@ -165,7 +171,7 @@ $('chips').addEventListener('click', function (e) { if (e.target.closest('.chip'
 $('rulesBtn').onclick = function () { showRules(); };
 
 // ── 판 ──
-var S = null, st = null, hist = [], fut = [], t0 = 0, acc = 0, timer = null, done = false, si = 0;
+var S = null, st = null, notes = null, memoOn = false, lastTap = null, hist = [], fut = [], t0 = 0, acc = 0, timer = null, done = false, si = 0;
 function d(a, b) { var x = Math.abs(a - b); return S.torus ? Math.min(x, S.n - x) : x; }
 function wraps(a, b) { return S.torus && Math.abs(a - b) > 1 && Math.abs(a - b) === S.n - 1; }
 function clashKind(r1, c1, r2, c2) {
@@ -176,7 +182,7 @@ function clashKind(r1, c1, r2, c2) {
 }
 function evaluate() {
   var n = S.n, q = S.q, pcs = [], bad = {}, why = null, row = new Array(n).fill(0), col = new Array(n).fill(0), grp = new Array(n).fill(0);
-  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (st[r][c]) { pcs.push([r, c]); row[r]++; col[c]++; grp[S.reg[r][c]]++; }
+  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (st[r][c] === 2) { pcs.push([r, c]); row[r]++; col[c]++; grp[S.reg[r][c]]++; }
   for (var i = 0; i < pcs.length; i++) for (var j = i + 1; j < pcs.length; j++) {
     var k = clashKind(pcs[i][0], pcs[i][1], pcs[j][0], pcs[j][1]);
     if (k) { bad[pcs[i]] = bad[pcs[j]] = 1; why = why || k; }
@@ -223,21 +229,27 @@ function fit() { var w = Math.min(window.innerWidth - 28, 532, window.innerHeigh
 window.addEventListener('resize', function () { if (S) fit(); });
 function paint(ev) {
   var blk = si === 0 ? blocked() : null;
+  $('board').classList.toggle('memo', memoOn); $('memo').classList.toggle('on', memoOn);
   els.forEach(function (e) {
-    var r = e._r, c = e._c, on = !!st[r][c];
-    if (on && !e.firstChild) { var p = document.createElement('span'); p.className = 'pc'; p.style.backgroundImage = 'url(img/staff-' + ((r * 7 + c * 3) % 9 + 1) + '.webp)'; e.appendChild(p); }
-    if (!on && e.firstChild) e.innerHTML = '';
+    var r = e._r, c = e._c, v = st[r][c], m = notes[r][c], key = v + ':' + m + ':' + ((r * 7 + c * 3) % 9);
+    if (e._k !== key) {
+      e._k = key; e.innerHTML = '';
+      if (v === 2) { var p = document.createElement('span'); p.className = 'pc'; p.style.backgroundImage = 'url(img/staff-' + ((r * 7 + c * 3) % 9 + 1) + '.webp)'; e.appendChild(p); }
+      else if (v === 1) e.innerHTML = '<span class="x">✕</span>';
+      else if (m === 1) e.innerHTML = '<span class="mx">✕</span>';
+      else if (m === 2) e.innerHTML = '<span class="mp"></span>';
+    }
     e.classList.toggle('bad', !!ev.bad[[r, c]]);
-    e.classList.toggle('blk', !!(blk && !on && blk[r][c]));
+    e.classList.toggle('blk', !!(blk && v !== 2 && blk[r][c]));
   });
   $('undo').disabled = !hist.length; $('redo').disabled = !fut.length;
 }
 function blocked() {
   var n = S.n, q = S.q, row = [], col = [], grp = [], out = [];
   for (var i = 0; i < n; i++) { row.push(0); col.push(0); grp.push(0); out.push(new Array(n).fill(0)); }
-  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (st[r][c]) { row[r]++; col[c]++; grp[S.reg[r][c]]++; }
+  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (st[r][c] === 2) { row[r]++; col[c]++; grp[S.reg[r][c]]++; }
   for (r = 0; r < n; r++) for (c = 0; c < n; c++) {
-    if (st[r][c]) { for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) { var rr = r + a, cc = c + b; if (S.torus) { rr = (rr + n) % n; cc = (cc + n) % n; } if (rr >= 0 && cc >= 0 && rr < n && cc < n) out[rr][cc] = 1; } }
+    if (st[r][c] === 2) { for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) { var rr = r + a, cc = c + b; if (S.torus) { rr = (rr + n) % n; cc = (cc + n) % n; } if (rr >= 0 && cc >= 0 && rr < n && cc < n) out[rr][cc] = 1; } }
     if (row[r] >= q || col[c] >= q || grp[S.reg[r][c]] >= q) out[r][c] = 1;
   }
   return out;
@@ -246,7 +258,7 @@ function elapsed() { return Math.round((acc + (t0 ? Date.now() - t0 : 0)) / 1000
 function tick() { $('clock').textContent = clock(elapsed()); }
 function start(i) {
   si = i; S = STAGES[i]; done = false; hist = []; fut = [];
-  st = []; for (var r = 0; r < S.n; r++) st.push(new Array(S.n).fill(0));
+  st = []; notes = []; for (var r = 0; r < S.n; r++) { st.push(new Array(S.n).fill(0)); notes.push(new Array(S.n).fill(0)); } memoOn = false; lastTap = null;
   $('ttl').innerHTML = (i + 1) + '단계 · ' + S.name + '<small>' + S.n + '×' + S.n + ' · ' + (S.q === 2 ? '두 명 순회' : '한 명 순회') + (S.torus ? ' · 둥근 영지' : '') + '</small>';
   $('list').hidden = true; $('play').hidden = false;
   build(); paint(evaluate());
@@ -256,22 +268,45 @@ function start(i) {
 }
 function toList() { clearInterval(timer); S = null; $('play').hidden = true; $('list').hidden = false; renderList(); }
 $('toList').onclick = toList;
-$('board').addEventListener('click', function (e) {
-  var c = e.target.closest('.cell'); if (!c || done) return;
+function shot() { return { st: st.map(function (x) { return x.slice(); }), notes: notes.map(function (x) { return x.slice(); }) }; }
+function load(o) { st = o.st; notes = o.notes; }
+function push() { hist.push(shot()); fut = []; }
+function tap(r, k) {
+  var now = Date.now(), v = st[r][k], quick = lastTap && lastTap.r === r && lastTap.c === k && now - lastTap.t < 520;
+  lastTap = { r: r, c: k, t: now };
+  if (memoOn) {
+    if (v !== 0) return;
+    if (notes[r][k] === 1 && quick) { lastTap = null; place(r, k); return; }
+    push(); notes[r][k] = notes[r][k] ? 0 : 1; changed(null); return;
+  }
+  if (v === 1 && quick) { lastTap = null; place(r, k); return; }
+  push(); st[r][k] = v === 0 ? 1 : 0; changed(null);
+}
+function place(r, k) {
+  if (memoOn) { if (st[r][k] !== 0) return; push(); notes[r][k] = notes[r][k] === 2 ? 0 : 2; changed(null); return; }
+  push(); st[r][k] = 2; notes[r][k] = 0; changed([r, k]);
+}
+var press = null;
+$('board').addEventListener('pointerdown', function (e) {
+  var c = e.target.closest('.cell'); if (!c || done || c.classList.contains('ghost')) return;
   var r = Number(c.dataset.r), k = Number(c.dataset.c);
-  hist.push(st.map(function (x) { return x.slice(); })); fut = [];
-  st[r][k] = st[r][k] ? 0 : 1;
-  changed(st[r][k] ? [r, k] : null);
+  press = { r: r, k: k, long: false, t: setTimeout(function () { if (press) { press.long = true; lastTap = null; if (st[r][k] !== 2) place(r, k); if (navigator.vibrate) navigator.vibrate(15); } }, 420) };
 });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { $('board').addEventListener(ev, function (e) {
+  if (!press) return; clearTimeout(press.t); var p = press; press = null;
+  if (ev === 'pointerup' && !p.long && !done) tap(p.r, p.k);
+}); });
+$('board').addEventListener('contextmenu', function (e) { e.preventDefault(); });
+$('memo').onclick = function () { if (done) return; memoOn = !memoOn; lastTap = null; paint(evaluate()); };
 function changed(placed) {
   var ev = evaluate(); paint(ev);
   if (placed && ev.bad[placed] && si === 0) sayLine(WHY[ev.why] || '규칙에 걸렸어요.');
   else if (placed && si === 0) sayLine(ev.count + '명 세웠어요. 모두 ' + S.n * S.q + '명이에요.');
   if (ev.full) win();
 }
-$('undo').onclick = function () { if (!hist.length || done) return; fut.push(st); st = hist.pop(); changed(null); };
-$('redo').onclick = function () { if (!fut.length || done) return; hist.push(st); st = fut.pop(); changed(null); };
-$('reset').onclick = function () { if (done) return; hist.push(st); fut = []; st = st.map(function (x) { return x.map(function () { return 0; }); }); changed(null); };
+$('undo').onclick = function () { if (!hist.length || done) return; fut.push(shot()); load(hist.pop()); changed(null); };
+$('redo').onclick = function () { if (!fut.length || done) return; hist.push(shot()); load(fut.pop()); changed(null); };
+$('reset').onclick = function () { if (done) return; push(); st = st.map(function (x) { return x.map(function () { return 0; }); }); notes = notes.map(function (x) { return x.map(function () { return 0; }); }); changed(null); };
 document.addEventListener('visibilitychange', function () { if (!S || done) return; if (document.hidden) { acc += Date.now() - t0; t0 = 0; } else t0 = Date.now(); });
 function win() {
   done = true; var t = elapsed(); acc = t * 1000; t0 = 0; clearInterval(timer); tick();
