@@ -130,6 +130,7 @@ table.ord td:first-child { color: #7a4a15; white-space: nowrap; }
     <div class="stages" id="stages"></div>
     <div class="wrank" id="wrank" hidden></div>
     <button class="ghost" id="rulesBtn">이번 주 규칙 다시 보기</button>
+    <button class="ghost" id="introBtn" style="margin-top:8px">특별 주간 순회가 뭐예요?</button>
     <a class="back" href="./">← 은방울 관리일지로</a>
   </section>
   <section id="play" hidden>
@@ -259,6 +260,17 @@ function showRules(then) {
   $('rulesVeil').classList.add('on');
   $('rulesOk').onclick = function () { $('rulesVeil').classList.remove('on'); cur.seen = 1; store(); if (then) then(); };
 }
+// 처음 한 번: 특별 주간 순회가 뭔지
+function showIntro(then) {
+  $('rulesSheet').innerHTML = '<h2>특별 주간 순회</h2><p>지점장님, 매주 백작가에서 특별한 순회를 맡겨 와요. 본 순회보다 조금 까다로운 대신, 잘 해내면 영지 전체에 이름이 알려져요.</p>' +
+    card('매주 규칙이 바뀌어요', '<p>매주 <b>월요일 0시</b>에 새 주가 시작돼요. 주마다 <b>추가 규칙 두 개</b>가 붙어요. 둥근 영지, 이정표, 사이 나쁜 집안 같은 것들이요.</p>') +
+    card('한 주에 여섯 단계', '<p><b>1단계</b>는 첫째 규칙만, <b>2단계</b>는 둘째 규칙만 나와서 하나씩 익혀요. <b>3~6단계</b>는 두 규칙이 같이 나오고 갈수록 판이 커져요. 앞 단계를 깨야 다음 단계가 열려요.</p><p><b>1~2단계는 누구나</b> 할 수 있고, <b>3단계부터는 은방울 회원 전용</b>이에요.</p>') +
+    card('주간 순위', '<p>단계마다 <b>처음 깬 시간</b>이 순위에 올라가요. 다시 풀어서 더 빨라져도 순위엔 첫 기록만 쳐요.</p><p><b>완주 순위</b>는 3~6단계 시간을 더한 거예요(은방울 회원). 1~2단계만 더한 순위도 따로 있어요. 이번 주 완주 1등은 <b>본 게임 첫 화면</b>에 이름이 떠요.</p>') +
+    card('도움은 없어요', '<p>X와 메모는 그대로 쓸 수 있어요. 대신 <b>힌트, 막시밀리안, 막혔다는 알림이 없어요.</b> 규칙에 바로 걸리는 자리만 빨갛게 알려 드려요.</p>') +
+    '<button class="go" id="introOk">이번 주 규칙 보기</button>';
+  $('rulesVeil').classList.add('on');
+  $('introOk').onclick = function () { save.intro = 1; store(); showRules(then); };
+}
 function daysLeft() { var end = EPOCH + (WABS + 1) * 7 * 864e5, d = Math.ceil((end - Date.now()) / 864e5); return d; }
 
 // ── 단계 목록 ──
@@ -275,6 +287,7 @@ $('stages').addEventListener('click', function (e) { var b = e.target.closest('.
 $('chips').addEventListener('click', function (e) { if (e.target.closest('.chip')) showRules(); });
 $('rulesBtn').onclick = function () { if (WEEK) showRules(); };
 $('weekHead').onclick = function () { if (WEEK) showRules(); };
+$('introBtn').onclick = function () { if (WEEK) showIntro(); };
 
 // ── 판 ──
 var S = null, st = null, notes = null, memoOn = false, lastTap = null, hist = [], fut = [], t0 = 0, acc = 0, timer = null, done = false, si = 0;
@@ -542,7 +555,7 @@ function boot(w) {
   WEEK = w; WEEK.rules = RULES[w.a].name + ' + ' + RULES[w.b].name; WEEK.title = w.name || (wa(RULES[w.a].name) + ' ' + RULES[w.b].name);
   STAGES = w.stages;
   renderList(); showRank();
-  if (!cur.seen) showRules();
+  if (!save.intro) showIntro(); else if (!cur.seen) showRules();
 }
 fetch('weeks/w' + (WIDX + 1) + '.json').then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(boot, function () { $('sub').textContent = '이번 주 일정을 못 불러왔어요. 인터넷을 확인하고 다시 열어 주세요.'; });
 </script>
