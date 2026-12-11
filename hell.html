@@ -498,6 +498,7 @@ function memoApply() {
 $('memoApply').onclick = memoApply;
 function changed(placed) {
   var ev = evaluate(); paint(ev);
+  if (placed) sfx(ev.bad[placed] ? 'clash' : 'place');
   if (placed && ev.bad[placed] && si < 2) sayLine(WHY[ev.why] || '규칙에 걸렸어요.');
   else if (ev.why && si < 2 && (ev.why === 'arrow' || ev.why === 'count')) sayLine(WHY[ev.why]);
   else if (placed && si < 2) sayLine(ev.count + '명 세웠어요. 모두 ' + S.n * S.q + '명이에요.');
@@ -511,7 +512,7 @@ $('reset').onclick = function () { if (done) return;
 document.addEventListener('visibilitychange', function () { if (!S || done) return; if (document.hidden) { acc += Date.now() - t0; t0 = 0; } else t0 = Date.now(); });
 var AFTER = ['', '', '판이 한 칸 커져요.', '', '마지막이에요. 백작가에서 부르셨어요.', ''];
 function win() {
-  done = true; var t = elapsed(); acc = t * 1000; t0 = 0; clearInterval(timer); tick();
+  done = true; sfx('clear'); var t = elapsed(); acc = t * 1000; t0 = 0; clearInterval(timer); tick();
   var first = !cur.best[si], better = !cur.best[si] || t < cur.best[si];
   if (first) cur.first = cur.first || {}, cur.first[si] = t;
   if (better) cur.best[si] = t; cur.cleared[si] = 1; store();
@@ -525,6 +526,13 @@ function win() {
   if ($('nextSt')) $('nextSt').onclick = function () { $('doneVeil').classList.remove('on'); start(si + 1); };
   $('toListB').onclick = function () { $('doneVeil').classList.remove('on'); toList(); };
 }
+// ── 소리: 본편과 같은 음악·효과음, 본편 설정에서 소리를 껐으면 여기서도 끔 ──
+function soundOn() { try { var o = JSON.parse(localStorage.getItem('eunbangul-ilji') || 'null'); return !o || o.sound !== false; } catch (e) { return true; } }
+var bgm = null, SFX = {};
+function bgmPlay() { if (!soundOn() || document.hidden) return; if (!bgm) { bgm = new Audio('snd/bgm.mp3'); bgm.loop = true; bgm.volume = 1; } var p = bgm.play(); if (p && p.catch) p.catch(function () {}); }
+function sfx(n) { if (!soundOn()) return; try { var a = SFX[n] || (SFX[n] = new Audio('snd/' + n + '.mp3')); var b = a.cloneNode(); b.volume = 0.8; var p = b.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { if (!bgm || bgm.paused) bgmPlay(); }, { passive: true }); });
+document.addEventListener('visibilitychange', function () { if (document.hidden) { if (bgm) bgm.pause(); } else if (bgm) bgmPlay(); });
 // ── 이번 주 순위 ──
 function nick() { try { var o = JSON.parse(localStorage.getItem('eunbangul-ilji') || 'null'); return o && o.lbName || localStorage.getItem('eunbangul-nick') || ''; } catch (e) { return ''; } }
 function cleanNick(v) { return String(v || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/^[=+\-@\s]+/, '').trim().slice(0, 12); }
