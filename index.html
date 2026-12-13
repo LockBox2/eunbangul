@@ -71,6 +71,13 @@ button:disabled { opacity: .35; cursor: default; }
   font-family: var(--display); display: flex; justify-content: space-between; align-items: baseline; margin-top: -8px; position: relative;
 }
 .ledger b { font-size: 1.35em; }
+#ledgerR { display: flex; align-items: baseline; justify-content: flex-end; gap: 5px; flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
+.ledger { gap: 8px; min-width: 0; max-width: 100%; overflow: hidden; }
+.ledger > span:first-child { flex: none; }
+#ledgerR b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#ledgerR.mc { font-size: .88em; gap: 4px; }
+#ledgerR.mc b { font-size: 1.3em; }
+.ledger > span:first-child { white-space: nowrap; }
 .menu { display: grid; gap: 8px; }
 .menu .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .menu .row button { padding-left: 4px; padding-right: 4px; white-space: nowrap; }
@@ -618,7 +625,7 @@ body.sp #hint, body.sp #houses, body.sp #memoBtn.nudge::after { display: none !i
   </div>
   <div class="drawer">
     <p class="champ" id="champ" hidden></p>
-    <div class="ledger"><span>하르텐 상회 영지 지점</span><span>관리 고객 <b class="num" id="homeCount">91</b>댁</span></div>
+    <div class="ledger"><span id="ledgerL">하르텐 상회 영지 지점</span><span id="ledgerR">관리 고객 <b class="num" id="homeCount">91</b>댁</span></div>
     <div class="menu">
       <button type="button" class="primary" id="resume">순회표 짜기</button>
       <div class="row two">
@@ -1061,7 +1068,7 @@ var MEMOS = {
  ]
 };
 var CHAPTER_SIZE = 20, SET_VERSION = 242;
-var BUILD = '12월 13일 19:51';
+var BUILD = '12월 13일 19:59';
 
 var $ = function (id) { return document.getElementById(id); };
 var boardEl = $('board'), bubbleEl = $('bubble');
@@ -1413,7 +1420,7 @@ window.addEventListener('resize', homeFxFit);
 function renderHome() {
   setTimeout(homeFxFit, 0);
   $('homeVer').textContent = '시험판 ' + BUILD;
-  $('homeCount').textContent = households();
+  if ($('homeCount')) $('homeCount').textContent = households();
   var n = nextOpen(), rp = routePending();
   $('resume').textContent = save.cleared.length === 0 ? '순회표 짜기' : rp >= 0 ? (rp + 1) + '장 순회 길 잡기' : n < 0 ? (infOpen() ? '무한 순회 · ' + ((save.inf.n || 0) + 1) + '판째' : '다시 둘러보기') : (n + 1) + '번 순회표 이어서 짜기';
   // 오늘의 순회표 단추와 어제의 1등
@@ -1425,7 +1432,12 @@ function renderHome() {
   if (lbOn && Date.now() - dailyAt > 5 * 60000) { dailyAt = Date.now(); dailyPush().then(champShow); }
 }
 function champShow(d) {
-  var c = d && d.champ, w = d && d.wchamp, el = $('champ');
+  var c = d && d.champ, w = d && d.wchamp, m = d && d.mchamp, el = $('champ'), lr = $('ledgerR');
+  // 이달의 지점장이 있으면 장부 줄 오른쪽에. 없거나 못 불러오면 관리 고객 수 그대로
+  lr.classList.toggle('mc', !!m);
+  $('ledgerL').textContent = m ? '하르텐 상회' : '하르텐 상회 영지 지점';
+  if (m) { lr.innerHTML = '이달의 지점장 <b></b>'; lr.querySelector('b').textContent = m; }
+  else if (!$('homeCount')) { lr.innerHTML = '관리 고객 <b class="num" id="homeCount"></b>댁'; $('homeCount').textContent = households(); }
   el.hidden = !c && !w; el.innerHTML = '';
   if (c) { var p = document.createElement('span'); p.innerHTML = '어제의 순회표 1등 · <b></b> · ' + clock(c.t); p.querySelector('b').textContent = c.name; el.appendChild(p); }
   if (w) { var q = document.createElement('span'); q.innerHTML = '이번 주 특별 순회 1등 · <b></b> · ' + clock(w.t); q.querySelector('b').textContent = w.name; if (c) el.appendChild(document.createElement('br')); el.appendChild(q); }
@@ -3113,10 +3125,11 @@ function dailyGet() {
   return Promise.all([
     FB.top('daily/' + dayKey(dn), 'time', false, 100),
     FB.top('daily/' + dayKey(dn - 1), 'time', false, 1).catch(function () { return []; }),
-    FB.weekBoard(FB.weekAbs()).catch(function () { return null; })
+    FB.weekBoard(FB.weekAbs()).catch(function () { return null; }),
+    FB.top('months/' + FB.monthKey(), 'bells', true, 1).catch(function () { return []; })
   ]).then(function (a) {
     var top = ranked(a[0], uid), me = top.filter(function (r) { return r.mine; })[0] || null, y = a[1][0], wk = a[2];
-    var d = { day: dayKey(dn), top: top, me: me, total: top.length, champ: y ? { name: y.nick, t: y.time } : null, wchamp: wk && wk.full.top[0] ? wk.full.top[0] : null };
+    var d = { day: dayKey(dn), top: top, me: me, total: top.length, champ: y ? { name: y.nick, t: y.time } : null, wchamp: wk && wk.full.top[0] ? wk.full.top[0] : null, mchamp: a[3] && a[3][0] && a[3][0].bells > 0 ? a[3][0].nick : null };
     dailyBoard = d; lbData.day = d; if (wk) lbData.week = wk; dailyAt = Date.now(); return d;
   }, function () { return null; });
 }
