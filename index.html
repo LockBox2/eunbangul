@@ -1061,7 +1061,7 @@ var MEMOS = {
  ]
 };
 var CHAPTER_SIZE = 20, SET_VERSION = 242;
-var BUILD = '12월 11일 16:45';
+var BUILD = '12월 13일 19:51';
 
 var $ = function (id) { return document.getElementById(id); };
 var boardEl = $('board'), bubbleEl = $('bubble');
@@ -1107,7 +1107,7 @@ function startInf() {
 }
 function alertNote(t) { $('champ').hidden = false; $('champ').textContent = t; }
 var BELL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500c-.9 0-1.600.7-1.600 1.500-2.700.8-4.400 3.300-4.400 6.300v3.900L4 17.200V18.500h16v-1.300l-2-3V10.300c0-3-1.700-5.500-4.400-6.300 0-.8-.7-1.500-1.600-1.500z"/><circle cx="12" cy="20.300" r="1.700"/></svg>';
-var save = { stage: 0, cleared: [], react: true, sound: true, big: false, openAll: false, easy: false, hintDay: '', hintUsed: 0, memoSeen: {}, ruleSeen: {}, cutSeen: {}, tutoSeen: {}, set: 0, music: true, bells: {}, best: {}, routes: {}, lbId: '', lbName: '', lbSent: '', why: true, wip: null, wipR: null, buzz: true, pat: true, thinWalls: false, walls: 'thick', daily: {}, dailySent: {}, wipD: null, dailyRule: {}, inf: { n: 0, b: 0 }, wipI: null, wipS: null, homeMove: null, village: null };
+var save = { stage: 0, cleared: [], react: true, sound: true, big: false, openAll: false, easy: false, hintDay: '', hintUsed: 0, memoSeen: {}, ruleSeen: {}, cutSeen: {}, tutoSeen: {}, set: 0, music: true, bells: {}, best: {}, routes: {}, lbId: '', lbName: '', lbSent: '', mon: null, dailyFb: {}, why: true, wip: null, wipR: null, buzz: true, pat: true, thinWalls: false, walls: 'thick', daily: {}, dailySent: {}, wipD: null, dailyRule: {}, inf: { n: 0, b: 0 }, wipI: null, wipS: null, homeMove: null, village: null };
 
 ['img/desk.webp', 'img/btn-navy.webp', 'img/btn-wood.webp', 'img/stamp.webp', 'img/cart.webp', 'img/staff-1.webp', 'img/staff-2.webp', 'img/staff-3.webp', 'img/staff-4.webp', 'img/staff-5.webp', 'img/staff-6.webp', 'img/staff-7.webp', 'img/staff-8.webp', 'img/staff-9.webp', 'img/donkey-base.webp', 'img/donkey-stubborn.webp'].forEach(function (u) { var i = new Image(); i.src = u; });
 ['flustered', 'joy', 'awkward'].forEach(function (n) { var i = new Image(); i.src = 'img/rina-' + n + '.webp'; });
@@ -3078,7 +3078,10 @@ function lbPush(force) {
   var path = function (uid) { return 'months/' + ym + '/entries/' + uid; }, tries = 0;
   function step(uid) {
     return FB.get(path(uid)).then(function (d) {
-      var had = d ? d.bells || 0 : 0, to = Math.min(mb, had + 60);
+      var had = d ? d.bells || 0 : 0;
+      // 서버에 이미 더 많이 올라가 있으면(이 기기 기준점이 새로 잡힌 경우) 서버 값에 맞춘다
+      if (had > mb) { save.mon.base = bellsAll() - had; store(); mb = had; sig = save.lbName + '|' + ym + '|' + mb; }
+      var to = Math.min(mb, had + 60);
       if (d && had >= mb && d.nick === save.lbName) return true;
       return FB.put(path(uid), { nick: save.lbName, bells: Math.max(to, had) }).then(function (ok) { if (ok && to < mb && ++tries < 8) return step(uid); return ok; });
     });
