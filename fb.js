@@ -57,7 +57,7 @@
   };
   FB.get = function (path) {
     if (FB.mock) { var i = path.lastIndexOf('/'), d = mockColl(path.slice(0, i))[path.slice(i + 1)]; return Promise.resolve(d ? JSON.parse(JSON.stringify(d)) : null); }
-    return fetch(DB + path, { headers: hdr() }).then(function (r) { if (r.status === 404) return null; if (!r.ok) throw new Error('get ' + r.status); return r.json().then(docOut); });
+    return FB.auth().then(function () { return fetch(DB + path, { headers: hdr() }); }).then(function (r) { if (r.status === 404) return null; if (!r.ok) throw new Error('get ' + r.status); return r.json().then(docOut); });
   };
   // 모음 전체(주간 순위처럼 합계를 이쪽에서 셀 때)
   FB.list = function (coll) {
@@ -68,13 +68,14 @@
         .then(function (r) { if (!r.ok) throw new Error('list ' + r.status); return r.json(); })
         .then(function (d) { (d.documents || []).forEach(function (x) { all.push(docOut(x)); }); return d.nextPageToken && all.length < 3000 ? page(d.nextPageToken) : all; });
     }
-    return page('');
+    // 읽기 전에 토큰부터 살린다(한 시간 지나면 만료돼서 읽기가 거절됨)
+    return FB.auth().then(function () { return page(''); });
   };
   // 한 필드로 줄 세우기
   FB.top = function (parent, field, desc, limit) {
     if (FB.mock) return FB.list(parent + '/entries').then(function (a) { return a.sort(function (x, y) { return desc ? y[field] - x[field] : x[field] - y[field]; }).slice(0, limit); });
     var body = { structuredQuery: { from: [{ collectionId: 'entries' }], orderBy: [{ field: { fieldPath: field }, direction: desc ? 'DESCENDING' : 'ASCENDING' }], limit: limit } };
-    return fetch(DB + parent + ':runQuery', { method: 'POST', headers: hdr(), body: JSON.stringify(body) })
+    return FB.auth().then(function () { return fetch(DB + parent + ':runQuery', { method: 'POST', headers: hdr(), body: JSON.stringify(body) }); })
       .then(function (r) { if (!r.ok) throw new Error('query ' + r.status); return r.json(); })
       .then(function (a) { return a.filter(function (x) { return x.document; }).map(function (x) { return docOut(x.document); }); });
   };

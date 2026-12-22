@@ -3121,8 +3121,9 @@ function dailyPush() {
 var dailyBoard = null, dailyAt = 0;
 function dailyGet() {
   if (!lbOn || !window.fetch) return Promise.resolve(null);
-  var dn = dayNum(), uid = FB.uid();
-  return Promise.all([
+  var dn = dayNum(), uid;
+  // 토큰이 만료돼 있으면 읽기가 거절되니, 읽기 전에 늘 로그인(갱신)부터 한다
+  return FB.auth().then(function (u) { uid = u; return Promise.all([
     FB.top('daily/' + dayKey(dn), 'time', false, 100),
     FB.top('daily/' + dayKey(dn - 1), 'time', false, 1).catch(function () { return []; }),
     FB.weekBoard(FB.weekAbs()).catch(function () { return null; }),
@@ -3131,7 +3132,7 @@ function dailyGet() {
     var top = ranked(a[0], uid), me = top.filter(function (r) { return r.mine; })[0] || null, y = a[1][0], wk = a[2];
     var d = { day: dayKey(dn), top: top, me: me, total: top.length, champ: y ? { name: y.nick, t: y.time } : null, wchamp: wk && wk.full.top[0] ? wk.full.top[0] : null, mchamp: a[3] && a[3][0] && a[3][0].bells > 0 ? a[3][0].nick : null };
     dailyBoard = d; lbData.day = d; if (wk) lbData.week = wk; dailyAt = Date.now(); return d;
-  }, function () { return null; });
+  }); }).then(null, function () { return null; });
 }
 function dailyRender(d, note) {
   $('dailyList').innerHTML = d ? (rankRows(d.top || [], function (r) { return clock(r.t); }) || '<li class="empty">오늘은 아직 아무도 풀지 않았습니다.</li>') : '';
