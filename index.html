@@ -3118,7 +3118,7 @@ function dailyPush() {
       .then(function () { save.dailyFb[k] = 1; store(); }, function () {});
   })).then(dailyGet);
 }
-var dailyBoard = null, dailyAt = 0;
+var dailyBoard = null, dailyAt = 0, dailyErr = '';
 function dailyGet() {
   if (!lbOn || !window.fetch) return Promise.resolve(null);
   var dn = dayNum(), uid;
@@ -3132,7 +3132,7 @@ function dailyGet() {
     var top = ranked(a[0], uid), me = top.filter(function (r) { return r.mine; })[0] || null, y = a[1][0], wk = a[2];
     var d = { day: dayKey(dn), top: top, me: me, total: top.length, champ: y ? { name: y.nick, t: y.time } : null, wchamp: wk && wk.full.top[0] ? wk.full.top[0] : null, mchamp: a[3] && a[3][0] && a[3][0].bells > 0 ? a[3][0].nick : null };
     dailyBoard = d; lbData.day = d; if (wk) lbData.week = wk; dailyAt = Date.now(); return d;
-  }); }).then(null, function () { return null; });
+  }); }).then(null, function (e) { dailyErr = String(e && e.message || e).slice(0, 40); return null; });
 }
 function dailyRender(d, note) {
   $('dailyList').innerHTML = d ? (rankRows(d.top || [], function (r) { return clock(r.t); }) || '<li class="empty">오늘은 아직 아무도 풀지 않았습니다.</li>') : '';
@@ -3144,7 +3144,7 @@ function dailyRankOpen() {
   $('dailyTitle').textContent = '오늘의 순회표 · ' + dayLabel(dayNum());
   dailyRender(dailyBoard, '순위를 불러오는 중입니다…');
   $('dailyVeil').classList.add('on');
-  dailyPush().then(function (d) { dailyRender(d, d ? (save.lbName ? '' : '순위에 오르려면 「순위표」에서 이름을 정해 주세요.') : '지금은 순위표에 닿지 않습니다.'); });
+  dailyPush().then(function (d) { dailyRender(d, d ? (save.lbName ? '' : '순위에 오르려면 「순위표」에서 이름을 정해 주세요.') : '지금은 순위표에 닿지 않습니다.' + (dailyErr ? ' (' + dailyErr + ')' : '')); });
 }
 // 순위표: 오늘 · 이번 주 · 이번 달
 function lbRender(note) {
