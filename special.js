@@ -296,7 +296,7 @@ window.spShut = function () {
 window.spPaint = function () {
   if (!P || !P.sp) return;
   var on = P.sp.si < 2 && !done, sh = on ? spShut() : null;
-  for (var r = 0; r < P.n; r++) for (var c = 0; c < P.n; c++) { var el = cellEl(r, c); if (el.classList.contains('cart')) continue; el.classList.toggle('blk', !!(sh && state[r][c] !== 2 && sh[r][c])); }
+  for (var r = 0; r < P.n; r++) for (var c = 0; c < P.n; c++) { var el = cellEl(r, c); if (el.classList.contains('cart')) continue; el.classList.toggle('blk', !!(sh && state[r][c] === 0 && !notes[r][c] && sh[r][c])); }
 };
 window.spStaff = function (r, c) { return (r * 7 + c * 3) % 9 + 1; };
 

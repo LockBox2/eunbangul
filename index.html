@@ -585,7 +585,8 @@ table.ord td { padding: 5px 4px; border-bottom: 1px solid #e3d8c6; }
 table.ord td:first-child { color: #7a4a15; white-space: nowrap; }
 body.sp #hint, body.sp #houses, body.sp #memoBtn.nudge::after { display: none !important; }
 #play .board.tor { border-width: 5px; border-top-color: #f2c14e; border-bottom-color: #f2c14e; border-left-color: #5fc8e0; border-right-color: #5fc8e0; }
-.cell.blk::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(20,10,10,.32); pointer-events: none; }
+/* 1·2단계: 이미 못 서는 빈칸에 흐린 X (판 색은 그대로 두고 표시만) */
+.cell.blk::after { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.6 3.6L6.4 6.4M6.4 3.6L3.6 6.4' stroke='%23574d63' stroke-width='.45' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center / 100% 100% no-repeat; opacity: .45; pointer-events: none; }
 .cell.spc { cursor: default; }
 .cell.hole::before { content: ""; position: absolute; inset: 0; left: 0; right: 0; bottom: 0; height: auto; opacity: 1; border-radius: inherit; background: repeating-linear-gradient(45deg, rgba(110,95,75,.75) 0 3px, rgba(205,192,174,.85) 3px 7px); }
 .cell .sg { position: absolute; inset: 9%; border-radius: 6px; background: #e8c98f; border: 1.5px solid #9a6a2a; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
