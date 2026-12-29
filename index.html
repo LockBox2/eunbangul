@@ -98,7 +98,7 @@ button:disabled { opacity: .35; cursor: default; }
 .ranklist li em { font-style: normal; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ranklist li.mine { background: #dfe6fa; box-shadow: inset 4px 0 #3d57b0; }
 .ranklist li.empty { display: block; text-align: center; color: #6b604c; padding: 16px 0; border: 0; }
-.rankval svg { width: 1em; height: 1em; margin-right: 4px; vertical-align: -.12em; fill: #b98a2c; }
+.rankval svg { width: 1em; height: 1em; margin-right: 4px; vertical-align: -.12em; fill: #dfe4f0; stroke: #2a3266; stroke-width: 1.4; overflow: visible; }
 .sheet .rankcrit { text-align: center; font-size: .84em; line-height: 1.45; color: #6b604c; }
 .rankme { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 10px; background: #1f2a4d; color: #fff; }
 .rankme .rk { font-size: 1.55em; font-weight: 700; line-height: 1.1; }
@@ -106,7 +106,7 @@ button:disabled { opacity: .35; cursor: default; }
 .rankme .gap { min-width: 0; font-size: .84em; line-height: 1.45; color: #d5dbea; }
 .rankme .gap span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rankme .rankval { font-size: 1.2em; font-weight: 700; white-space: nowrap; }
-.rankme .rankval svg { fill: #e8c46a; }
+.rankme .rankval svg { stroke: none; }
 .rankme.none { display: block; text-align: center; font-size: .92em; }
 .rankname { margin: 6px 0 10px; }
 .rankname label { display: block; font-size: .9em; margin-bottom: 4px; }
@@ -1089,7 +1089,7 @@ var MEMOS = {
  ]
 };
 var CHAPTER_SIZE = 20, SET_VERSION = 242;
-var BUILD = '12월 13일 19:59';
+var BUILD = '12월 29일 18:40';
 
 var $ = function (id) { return document.getElementById(id); };
 var boardEl = $('board'), bubbleEl = $('bubble');
